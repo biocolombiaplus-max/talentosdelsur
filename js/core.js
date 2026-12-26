@@ -52,7 +52,7 @@
     onlyDigits(s) { return String(s || '').replace(/\D/g, ''); },
     /* 0424 123 4567 → 584241234567 */
     tel(phone) {
-      let p = U.onlyDigits(phone); if (p.startsWith('00')) p = p.slice(2);
+      let p = U.onlyDigits(phone); if (String(phone || '').trim()[0] === '+') return p.replace(/^54(?=\d{10}$)/, '549'); if (p.startsWith('00')) p = p.slice(2); // WhatsApp exige el 9 en celulares de Argentina
       if (p.length === 11 && p[0] === '0') p = CFG.INDICATIVO + p.slice(1);
       else if (p.length === 10 && p[0] === '4') p = CFG.INDICATIVO + p;
       return p;
@@ -338,6 +338,7 @@
         const span = f.full ? ' full' : '';
         let input;
         if (f.t === 'select') input = '<select name="' + f.k + '"' + req + '>' + (f.ph !== false ? '<option value="">' + U.esc(f.ph || 'Seleccione…') + '</option>' : '') + f.opts.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return '<option value="' + U.esc(val) + '"' + (String(v) === String(val) ? ' selected' : '') + '>' + U.esc(lab) + '</option>'; }).join('') + '</select>';
+        else if (f.t === 'tel') input = UI.telHTML(f.k, v, f.req);
         else if (f.t === 'textarea') input = '<textarea name="' + f.k + '" rows="' + (f.rows || 3) + '" placeholder="' + U.esc(f.ph || '') + '"' + req + '>' + U.esc(v) + '</textarea>';
         else if (f.t === 'check') input = '<label class="check"><input type="checkbox" name="' + f.k + '"' + (v ? ' checked' : '') + '><span>' + U.esc(f.text || f.l) + '</span></label>';
         else input = '<input type="' + (f.t || 'text') + '" name="' + f.k + '" value="' + U.esc(v) + '" placeholder="' + U.esc(f.ph || '') + '"' + (f.min != null ? ' min="' + f.min + '"' : '') + (f.max != null ? ' max="' + f.max + '"' : '') + (f.step ? ' step="' + f.step + '"' : '') + (f.im ? ' inputmode="' + f.im + '"' : '') + req + '>';
@@ -349,6 +350,7 @@
       U.$$('input,select,textarea', root).forEach(el => {
         if (!el.name) return;
         if (el.type === 'checkbox') o[el.name] = el.checked;
+        else if (el.closest('.tel')) o[el.name] = UI.telGet(el);
         else if (el.type === 'number') o[el.name] = el.value === '' ? '' : Number(el.value);
         else o[el.name] = el.value.trim();
       });
@@ -359,6 +361,7 @@
       U.$$('.invalid', root).forEach(e => e.classList.remove('invalid'));
       bad.forEach(el => (el.closest('.field') || el).classList.add('invalid'));
       if (bad.length) { bad[0].focus(); UI.toast('Complete los campos obligatorios', 'warn'); return false; }
+      const tel = U.$$('.tel input', root).find(el => UI.telError(el)); if (tel) { tel.closest('.field').classList.add('invalid'); tel.focus(); UI.toast(UI.telError(tel), 'warn', 5000); return false; }
       return true;
     }
   };

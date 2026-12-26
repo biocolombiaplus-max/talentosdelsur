@@ -160,3 +160,11 @@ body.light .card{background:#ffffff}
 body.light .toast{background:#221d15;color:#ffffff}
 body.light .demo-banner{color:#7a4b00;background:#fff7e6}
 body.light .modal{background:#ffffff}
+
+/* Teléfono: país + número */
+.tel{display:flex;gap:8px}.tel>input{flex:1;min-width:0}
+.tel-cc{position:relative;flex:none;display:flex;border-radius:12px}
+.tel-cc>span{display:flex;align-items:center;gap:7px;padding:0 28px 0 12px;border:1.5px solid var(--line2);border-radius:12px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='%23474037' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center;font-size:16px;font-weight:600;white-space:nowrap;color:var(--text)}
+.tel-cc i{font-style:normal;font-size:19px;line-height:1}
+.tel-cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;padding:0}
+.tel-cc:focus-within>span{border-color:var(--rojo,#d90b1c);box-shadow:0 0 0 3px rgba(217,11,28,.18)}

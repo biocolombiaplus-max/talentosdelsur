@@ -20,6 +20,9 @@
   const form = $('#form'), steps = $$('.step', form), F = n => form.elements[n];
   let cur = 0, foto = '', comp = '', saved = null, adj = null, pdfBlob = null, rep = '';
 
+  const TELS = ['repTelefono', 'emergenciaTelefono', 'padreTelefono', 'madreTelefono', 'autTelefono', 'telefono'];
+  TELS.forEach(n => UI.telWrap(F(n)));
+
   /* ── Listas ── */
   const opt = (v, l) => '<option value="' + esc(v) + '">' + esc(l == null ? v : l) + '</option>';
   $$('select[data-opts]', form).forEach(s => { s.innerHTML = opt('', 'Selecciona') + CAT[s.dataset.opts].map(o => Array.isArray(o) ? opt(o[0], o[1]) : opt(o)).join(''); });
@@ -69,7 +72,7 @@
   function applyRep(copy) {
     const q = radio('quienFirma');
     if (copy && q && q !== 'otro') {
-      [['Nombre', 'repNombre'], ['Cedula', 'repCedula'], ['Telefono', 'repTelefono']].forEach(([a, b]) => { const v = F(q + a).value; if (v || rep === q) F(b).value = v; });
+      [['Nombre', 'repNombre'], ['Cedula', 'repCedula'], ['Telefono', 'repTelefono']].forEach(([a, b]) => { const v = F(q + a).value; if (!v && rep !== q) return; if (a === 'Telefono') UI.telSet(F(b), UI.telGet(F(q + a))); else F(b).value = v; });
       F('repParentesco').value = q === 'madre' ? 'Madre' : 'Padre'; rep = q;
     } else if (copy && q === 'otro' && rep && rep !== 'otro') { ['repNombre', 'repCedula', 'repTelefono', 'repParentesco'].forEach(n => { F(n).value = ''; }); rep = 'otro'; }
   }
@@ -165,7 +168,7 @@
       const els = $$('[name="' + k + '"]', form); if (!els.length) return;
       if (els[0].type === 'radio') els.forEach(e => { e.checked = e.value === v; });
       else if (Array.isArray(v)) els.forEach(e => { e.checked = v.includes(e.value); });
-      else if (els[0].type === 'checkbox') els[0].checked = !!v; else els[0].value = v;
+      else if (els[0].type === 'checkbox') els[0].checked = !!v; else if (TELS.includes(k)) UI.telSet(els[0], v); else els[0].value = v;
     });
     rep = o.quienFirma || ''; applyLugar(o); applyParr(o);
   }
@@ -181,14 +184,13 @@
   /* ── Validación con mensaje junto al campo ── */
   function clearErr(f) { f.classList.remove('invalid'); const m = $('.err-msg', f); if (m) m.remove(); }
   function err(n, msg) { const f = $('[data-f=' + n + ']'); clearErr(f); f.classList.add('invalid'); f.insertAdjacentHTML('beforeend', '<small class="err-msg">' + esc(msg) + '</small>'); return F(n); }
-  const telOk = v => U.tel(v).length >= 10;
   function valid() {
     const s = steps[cur], bad = [];
     $$('.field', s).forEach(f => { clearErr(f); const i = $('[required]', f); if (i && !i.value.trim() && !f.closest('.hidden')) bad.push(err(f.dataset.f, 'Falta este dato')); });
     const v = n => F(n).value.trim(), has = n => s.contains(F(n)) && v(n);
     if (has('documento') && F('tipoDoc').value !== 'P' && U.onlyDigits(v('documento')).length < 5) bad.push(err('documento', 'Revisa el número: tiene muy pocos dígitos'));
     if (has('fechaNacimiento')) { const a = U.age(v('fechaNacimiento')); if (a < 0 || a > 70) bad.push(err('fechaNacimiento', 'Revisa la fecha')); else if (!C.catPorNacimiento(v('fechaNacimiento'))) bad.push(err('fechaNacimiento', 'La escuela recibe atletas desde los ' + CFG.EDAD_MIN + ' años')); }
-    ['repTelefono', 'emergenciaTelefono', 'padreTelefono', 'madreTelefono', 'autTelefono', 'telefono'].forEach(n => { if (has(n) && !telOk(v(n))) bad.push(err(n, 'Escribe el número completo, con código')); });
+    TELS.forEach(n => { const m = has(n) && UI.telError(F(n), n === 'repTelefono'); if (m) bad.push(err(n, m)); });
     if (has('repEmail') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('repEmail'))) bad.push(err('repEmail', 'Revisa el correo'));
     if (bad.length) { bad[0].focus({ preventScroll: true }); bad[0].closest('.field').scrollIntoView({ block: 'center', behavior: 'smooth' }); return false; }
     if (s.contains($('#nivelCards')) && !radio('nivel')) { UI.toast('Elige en qué grupo está el atleta', 'warn'); $('#nivelCards').scrollIntoView({ block: 'center', behavior: 'smooth' }); return false; }

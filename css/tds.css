@@ -37,3 +37,4 @@ body.pro select{padding-right:36px;text-overflow:ellipsis}
 #demoBar{margin:0 22px 14px;width:auto;border-radius:12px}
 .side .me .badge{background:rgba(255,255,255,.12)!important;color:#f4efe6!important}
 @media(max-width:760px){#demoBar{margin:0 14px 12px}#viewSub{display:none}.fila:has([data-ec]){flex-wrap:wrap}.fila:has([data-ec])>.grow{flex:1 0 100%}.fila:has([data-ec])>.monto{margin-right:auto;text-align:left}.filters select{flex:1 1 140px}.ev .badge{white-space:nowrap}}
+

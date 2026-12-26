@@ -29,7 +29,7 @@ window.seedDemo = function (C, DB, AUTH) {
   ];
   const INS = 30, MEN = 25; let rec = 0;
   L.forEach((r, i) => {
-    const id = 'demo' + String(i + 1).padStart(2, '0'), doc = String(30100200 + i * 1371), tel = '0400 000 ' + String(1001 + i), pend = r[6] === 'pendiente';
+    const id = 'demo' + String(i + 1).padStart(2, '0'), doc = String(30100200 + i * 1371), tel = '+58 400 000 ' + String(1001 + i), pend = r[6] === 'pendiente';
     const cat = r[4] === 'tercera' ? CFG.LIBRE.id : C.catPorNacimiento(r[2]);
     T.atletas[id] = {
       nombres: r[0], apellidos: r[1], tipoDoc: 'V', documento: doc, fechaNacimiento: r[2], lugarNacimiento: 'Maracaibo, Zulia', nacPais: 'Venezuela', nacEstado: 'Zulia', nacCiudad: 'Maracaibo', genero: /Sofía|Camila|Isabella|Valeria/.test(r[0]) ? 'Femenino' : 'Masculino', posicion: r[3] || null, pieHabil: i % 4 ? 'Derecha' : 'Izquierda',
