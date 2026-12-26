@@ -27,7 +27,7 @@ window.CLUB_CONFIG = {
     email: 'talentosdelsurfc@gmail.com',
     telefonos: '0424 624 0987 / 0424 674 4620',
     redes: '@talentosdelsurfc',
-    whatsappAdmin: '584246744620', // recibe las fichas de inscripción
+    whatsappAdmin: '584244100590', // recibe las fichas; provisional: Néstor Avila
     director: 'Néstor Avila', cargoDirector: 'Director General',
     presidente: 'Gustavo Fritz',   // la cédula se escribe en Configuración (no va en el código)
     urlPublica: 'https://talentosdelsur.vercel.app/'
