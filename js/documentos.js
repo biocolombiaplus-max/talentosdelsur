@@ -35,6 +35,7 @@
       actions: [{ label: 'Descargar PDF', cls: 'btn-primary', onClick: () => { U.saveBlob(blob, n); return false; } }, { label: 'Enviar por WhatsApp', cls: 'btn-wa', onClick: async () => { await C.Share.sharePdf(blob, n, 'Hola' + (a.repNombre ? ', ' + a.repNombre.split(' ')[0] : '') + '. Le enviamos: ' + nombre(tipo) + ' de ' + U.fullName(a) + '.\n' + CFG.CLUB.nombreCorto, a.repTelefono || a.telefono); return false; } }] });
   }
   const tarj = (d, x) => '<button type="button" class="card doc" data-d="' + d[0] + '"><span class="di">' + ico('doc') + '</span><b>' + d[1] + '</b><small>' + d[2] + '</small>' + (x || '') + '</button>';
+  App.generarDoc = generar;
   App.pintarDocsDe = (box, id) => {
     const pend = App.atleta(id).estado !== 'activo', l = App.list('documentos').filter(d => d.atletaId === id).sort((a, b) => b.ts - a.ts);
     box.innerHTML = '<div class="grid g3">' + DOCS.filter(d => !pend || ['ficha', 'normas'].includes(d[0])).map(d => tarj(d, sugerido(d[0], id) ? '<span class="badge b-green">Le corresponde</span>' : '')).join('') + '</div>' + (l.length ? '<div class="card mt"><div class="card-hd"><h3>Solvencias emitidas</h3></div>' + filas(l) + '</div>' : '');

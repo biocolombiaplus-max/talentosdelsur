@@ -43,7 +43,8 @@ window.seedDemo = function (C, DB, AUTH) {
       temporada: CFG.TEMPORADA, estado: r[6], origen: 'formulario', creado: now - (pend ? i % 3 + 1 : 90 - i) * DIA, aprobadoEn: pend ? null : now - (88 - i) * DIA, radicado: CFG.CLUB.sigla + '-DEMO-' + (1001 + i), codigo: 'DEMO' + i + '-' + (4821 + i * 37)
     };
     T.indice['V-' + doc] = id;
-    T.adjuntos[id] = { creado: now, codigo: T.atletas[id].codigo };
+    T.adjuntos[id] = { creado: now, codigo: T.atletas[id].codigo }; if (!pend && i > 2) T.adjuntos[id].firmaClub = { por: 'Administración', rol: 'Administrador', fecha: now - (88 - i) * DIA };
+    C.LEGAL && C.LEGAL.CLAUSULAS.forEach(c => { T.atletas[id][c.id] = true; });
     if (i === 14) T.adjuntos[id].pago = { metodo: 'Pago móvil', monto: '30', fecha: f(-1), referencia: '004512' };
     if (pend) return;
     const p = CFG.PERFILES[r[5]].paga, c = { perfil: { tipo: r[5] }, cargos: {}, abonos: {} };
