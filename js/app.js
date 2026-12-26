@@ -19,6 +19,7 @@
     shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.16V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.82-1.16l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.27 14H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.16-2.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.27V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.16l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.73 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    gift: '<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.500a2.500 2.500 0 1 0 0-5C13 2 12 7 12 7z"/>',
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
@@ -47,6 +48,7 @@
     { id: 'cuenta', label: 'Estado de cuenta', icon: 'wallet', mod: 'cuenta' },
     { id: 'dashboard', label: 'Resumen', icon: 'home', mod: 'dashboard' },
     { id: 'atletas', label: 'Atletas', icon: 'users', mod: 'atletas', count: () => App.can('atletas', 'e') ? App.pendientes().length : 0 },
+    { id: 'cumples', label: 'Cumpleaños', icon: 'gift', mod: 'atletas', menu: true, count: () => App.cumples(0).filter(o => !o.listo).length },
     { g: 'Administrativo' },
     { id: 'cobranza', label: 'Cobranza', icon: 'wallet', mod: 'cobranza', count: () => App.reportes ? App.reportes().length : 0 },
     { id: 'documentos', label: 'Documentos', icon: 'doc', mod: 'documentos' },
@@ -184,7 +186,7 @@
       html += '<a href="#/' + n.id + '" class="' + ((cur === n.id || (cur === 'atleta' && n.id === 'atletas')) ? 'on' : '') + '">' + ico(n.icon) + '<span>' + n.label + '</span>' + (c ? '<span class="cnt">' + c + '</span>' : '') + '</a>';
     });
     $('#nav').innerHTML = html;
-    const bn = items.filter(n => !n.g).slice(0, 4);
+    const bn = items.filter(n => !n.g && !n.menu).slice(0, 4);
     $('#bottomNav').innerHTML = bn.map(n => '<a href="#/' + n.id + '" class="' + ((cur === n.id || (cur === 'atleta' && n.id === 'atletas')) ? 'on' : '') + '">' + ico(n.icon) + '<span>' + n.label.split(' ')[0] + '</span></a>').join('') + '<a href="javascript:void 0" id="moreBtn">' + ico('menu') + '<span>Más</span></a>';
     $('#moreBtn').onclick = () => $('#menuBtn').click();
   }

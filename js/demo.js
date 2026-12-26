@@ -27,15 +27,17 @@ window.seedDemo = function (C, DB, AUTH) {
     ['Adrián José', 'Demo Barboza', '2016-12-20', 'Delantero centro', 'nuevo', '', 'pendiente', 'Yelitza Barboza', '8'],
     ['Valeria', 'Ejemplo Ferrer', '2015-07-19', 'Portero', 'nuevo', '', 'pendiente', 'Tomás Ejemplo', '10']
   ];
+  const nacMadre = k => { const i = L.findIndex(x => x[7] === L[k][7]); // la misma madre para los hermanos
+    const d = new Date(now + i * 4 * DIA); return U.iso(new Date(1980 + i, d.getMonth(), d.getDate())); };
   const INS = 30, MEN = 25; let rec = 0;
   L.forEach((r, i) => {
     const id = 'demo' + String(i + 1).padStart(2, '0'), doc = String(30100200 + i * 1371), tel = '+58 400 000 ' + String(1001 + i), pend = r[6] === 'pendiente';
     const cat = r[4] === 'tercera' ? CFG.LIBRE.id : C.catPorNacimiento(r[2]);
     T.atletas[id] = {
-      nombres: r[0], apellidos: r[1], tipoDoc: 'V', documento: doc, fechaNacimiento: r[2], lugarNacimiento: 'Maracaibo, Zulia', nacPais: 'Venezuela', nacEstado: 'Zulia', nacCiudad: 'Maracaibo', genero: /Sofía|Camila|Isabella|Valeria/.test(r[0]) ? 'Femenino' : 'Masculino', posicion: r[3] || null, pieHabil: i % 4 ? 'Derecha' : 'Izquierda',
+      nombres: r[0], apellidos: r[1], tipoDoc: 'V', documento: doc, fechaNacimiento: i === 3 ? r[2].slice(0, 4) + U.today().slice(4) : r[2], lugarNacimiento: 'Maracaibo, Zulia', nacPais: 'Venezuela', nacEstado: 'Zulia', nacCiudad: 'Maracaibo', genero: /Sofía|Camila|Isabella|Valeria/.test(r[0]) ? 'Femenino' : 'Masculino', posicion: r[3] || null, pieHabil: i % 4 ? 'Derecha' : 'Izquierda',
       talla: r[8], calzado: String(29 + i % 12), estatura: 110 + i * 3, peso: 22 + i * 2, dorsal: pend ? null : i + 2, nivel: r[4], categoria: cat, competencias: C.puedeEvolucion(r[2]) ? ['desarrollo', 'evolucion'] : ['desarrollo'], casaEstudio: 'Colegio de ejemplo', anioEstudio: '5.º grado',
       direccion: 'Calle de ejemplo N.º ' + (10 + i), municipio: i % 3 ? 'Maracaibo' : 'San Francisco', parroquia: i % 3 ? 'Coquivacoa' : 'San Francisco', enfermedad: i === 5 ? 'Asma leve' : 'Ninguna', medicamento: i === 5 ? 'Salbutamol si hay crisis' : null, sangre: i % 2 ? 'O+' : 'A+',
-      madreNombre: r[7] || null, madreCedula: '1500020' + (i % 10), madreTelefono: tel, repNombre: r[7] || null, repCedula: r[7] ? '1500020' + (i % 10) : null, repTelefono: tel, repParentesco: r[7] ? 'Madre' : null, repEmail: 'familia' + (i + 1) + '@ejemplo.com', emergenciaNombre: 'Contacto de ejemplo', emergenciaTelefono: '0400 000 2000', emergenciaParentesco: 'Tío(a)',
+      madreNombre: r[7] || null, madreCedula: r[7] ? '150002' + String(10 + L.findIndex(x => x[7] === r[7])) : null, madreTelefono: tel, repNombre: r[7] || null, repCedula: r[7] ? '150002' + String(10 + L.findIndex(x => x[7] === r[7])) : null, repTelefono: tel, repParentesco: r[7] ? 'Madre' : null, madreNacimiento: r[7] ? nacMadre(i) : null, repNacimiento: r[7] ? nacMadre(i) : null, repEmail: 'familia' + (i + 1) + '@ejemplo.com', emergenciaNombre: 'Contacto de ejemplo', emergenciaTelefono: '0400 000 2000', emergenciaParentesco: 'Tío(a)',
       temporada: CFG.TEMPORADA, estado: r[6], origen: 'formulario', creado: now - (pend ? i % 3 + 1 : 90 - i) * DIA, aprobadoEn: pend ? null : now - (88 - i) * DIA, radicado: CFG.CLUB.sigla + '-DEMO-' + (1001 + i), codigo: 'DEMO' + i + '-' + (4821 + i * 37)
     };
     T.indice['V-' + doc] = id;

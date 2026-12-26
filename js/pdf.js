@@ -39,9 +39,10 @@
       /* filas de [etiqueta, valor, ancho relativo] */
       row(cells, w = CW) {
         const tot = cells.reduce((a, c) => a + (c[2] || 1), 0); P.font(9, 1);
-        const ls = cells.map(c => doc.splitTextToSize(c[1] == null || c[1] === '' ? ' ' : String(c[1]), w * (c[2] || 1) / tot - 4));
+        const fit = cells.map(c => { if (!c[3] || !c[1]) return 9; const m = w * (c[2] || 1) / tot - 4, t = doc.getTextWidth(String(c[1])); return t > m ? Math.max(5.6, 9 * m / t - 0.05) : 9; }); // correos largos: letra más pequeña en vez de otra línea
+        const ls = cells.map((c, i) => fit[i] < 9 ? [String(c[1])] : doc.splitTextToSize(c[1] == null || c[1] === '' ? ' ' : String(c[1]), w * (c[2] || 1) / tot - 4));
         const h = P.rh + (Math.max(...ls.map(l => l.length)) - 1) * 3.8; P.need(h); let x = M;
-        cells.forEach((c, i) => { const cw = w * (c[2] || 1) / tot; doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, P.y, cw, h); P.font(6.8, 0, GREY); doc.text(c[0], x + 2, P.y + 3); P.font(9, 1); doc.text(ls[i], x + 2, P.y + P.rh - 1.5); x += cw; });
+        cells.forEach((c, i) => { const cw = w * (c[2] || 1) / tot; doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, P.y, cw, h); P.font(6.8, 0, GREY); doc.text(c[0], x + 2, P.y + 3); P.font(fit[i], 1); doc.text(ls[i], x + 2, P.y + P.rh - 1.5); x += cw; });
         P.y += h;
       },
       /* Párrafo con **negritas**, justificado a mano */
@@ -105,10 +106,10 @@
       P.sec('Otras actividades deportivas o académicas'); const ac = a.actividades && a.actividades.length ? a.actividades : [{}];
       ac.forEach(x => P.row([['Detalle', x.detalle, 2], ['Días de la semana', x.dias, 1.4], ['Horas', x.horas]])); P.y += 1.7;
       P.sec('Datos familiares');
-      P.row([['Padre', a.padreNombre, 1.7], ['Cédula', ci(a.padreCedula)], ['Teléfono', a.padreTelefono], ['Observaciones', a.padreObs, 1.2]]);
-      P.row([['Madre', a.madreNombre, 1.7], ['Cédula', ci(a.madreCedula)], ['Teléfono', a.madreTelefono], ['Observaciones', a.madreObs, 1.2]]);
+      P.row([['Padre', a.padreNombre, 1.7], ['Cédula', ci(a.padreCedula)], ['Teléfono', a.padreTelefono, 1.15], ['Nacimiento', a.padreNacimiento && U.fdate(a.padreNacimiento), .85], ['Correo', a.padreEmail, 1.8, 1]]);
+      P.row([['Madre', a.madreNombre, 1.7], ['Cédula', ci(a.madreCedula)], ['Teléfono', a.madreTelefono, 1.15], ['Nacimiento', a.madreNacimiento && U.fdate(a.madreNacimiento), .85], ['Correo', a.madreEmail, 1.8, 1]]);
       P.row([['Otro representante autorizado', a.autNombre, 1.7], ['Cédula', ci(a.autCedula)], ['Teléfono', a.autTelefono], ['Parentesco', a.autParentesco, 1.2]]);
-      P.row([['En emergencia llamar a', a.emergenciaNombre, 1.7], ['Teléfono', a.emergenciaTelefono], ['Parentesco', a.emergenciaParentesco], ['Correo del representante', a.repEmail, 1.2]]); P.y += 1.7;
+      P.row([['En emergencia llamar a', a.emergenciaNombre, 1.7], ['Teléfono', a.emergenciaTelefono], ['Parentesco', a.emergenciaParentesco], ['Correo del representante', a.repEmail, 1.5, 1]]); P.y += 1.7;
       P.sec('Datos económicos'); const pg = adj.pago, ab = o.cta ? C.estadoCuenta(o.cta).abonos.slice(-3) : [];
       if (ab.length) ab.forEach(x => P.row([['Pago', U.money(x.monto), .8], ['Detalle / medio de pago', [x.detalle, x.metodo].filter(Boolean).join(' / '), 2.2], ['Fecha', U.fdate(x.fecha)], ['Referencia', x.referencia]]));
       else P.row([['Pago de inscripción', pg ? pg.monto : 'Pendiente', 1], ['Medio de pago', pg ? pg.metodo + ' (reportado por la familia)' : '', 1.8], ['Fecha', pg ? U.fdate(pg.fecha) : ''], ['Referencia', pg ? pg.referencia : '']]);

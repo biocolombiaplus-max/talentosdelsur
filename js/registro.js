@@ -29,7 +29,7 @@
   F('tipoDoc').value = 'V';
   F('genero').innerHTML = opt('', 'Selecciona') + ['Masculino', 'Femenino'].map(x => opt(x)).join('');
   F('pieHabil').innerHTML = opt('', 'Selecciona') + ['Derecha', 'Izquierda', 'Ambas'].map(x => opt(x)).join('');
-  F('fechaNacimiento').max = U.today(); F('pagoFecha').max = U.today();
+  F('fechaNacimiento').max = U.today(); F('pagoFecha').max = U.today(); ['padre', 'madre', 'rep'].forEach(p => { F(p + 'Nacimiento').max = U.today(); });
   const card = (name, v, t, d) => '<label class="opt"><input type="radio" name="' + name + '" value="' + v + '"><div><b>' + esc(t) + '</b><small>' + esc(d) + '</small></div></label>';
   $('#nivelCards').innerHTML = card('nivel', 'nuevo', 'Es nuevo', 'Primera vez en el club') + CFG.NIVELES.map(n => card('nivel', n.id, n.nombre, n.desc)).join('');
   $('#compChips').innerHTML = CFG.TIPOS_TORNEO.filter(t => t.id !== 'amistoso').map(t => '<label class="chip-opt" data-comp="' + t.id + '"><input type="checkbox" name="competencias" value="' + t.id + '"><span>' + esc(t.nombre) + '</span></label>').join('');
@@ -65,16 +65,16 @@
     lib.closest('.opt').classList.toggle('hidden', !puede); if (!puede && lib.checked) lib.checked = false;
     const t3 = $('[data-comp=tercera]'); t3.classList.toggle('hidden', !puede); if (!puede) $('input', t3).checked = false;
     const ad = adulto();
-    ['repNombre', 'repCedula', 'repParentesco'].forEach(n => setReq(n, !ad));
+    ['repNombre', 'repCedula', 'repNacimiento', 'repParentesco'].forEach(n => setReq(n, !ad));
     $('#sigT').textContent = ad ? 'Firma del atleta' : 'Firma del representante';
     $('#sig2Wrap').classList.toggle('hidden', ad);
   }
   function applyRep(copy) {
     const q = radio('quienFirma');
     if (copy && q && q !== 'otro') {
-      [['Nombre', 'repNombre'], ['Cedula', 'repCedula'], ['Telefono', 'repTelefono']].forEach(([a, b]) => { const v = F(q + a).value; if (!v && rep !== q) return; if (a === 'Telefono') UI.telSet(F(b), UI.telGet(F(q + a))); else F(b).value = v; });
+      [['Nombre', 'repNombre'], ['Cedula', 'repCedula'], ['Telefono', 'repTelefono'], ['Nacimiento', 'repNacimiento'], ['Email', 'repEmail']].forEach(([a, b]) => { const v = F(q + a).value; if (!v && rep !== q) return; if (a === 'Telefono') UI.telSet(F(b), UI.telGet(F(q + a))); else F(b).value = v; });
       F('repParentesco').value = q === 'madre' ? 'Madre' : 'Padre'; rep = q;
-    } else if (copy && q === 'otro' && rep && rep !== 'otro') { ['repNombre', 'repCedula', 'repTelefono', 'repParentesco'].forEach(n => { F(n).value = ''; }); rep = 'otro'; }
+    } else if (copy && q === 'otro' && rep && rep !== 'otro') { ['repNombre', 'repCedula', 'repTelefono', 'repNacimiento', 'repEmail', 'repParentesco'].forEach(n => { F(n).value = ''; }); rep = 'otro'; }
   }
   /* ── Lugares: listas en cascada; “Otra” abre un campo para escribir ── */
   const LG = C.LUGARES, OTRA = LG.OTRA;
@@ -104,6 +104,8 @@
     lista('parroquia', l, v, l.length && 'No aparece en la lista'); F('parroquia').disabled = !l.length; if (!m) F('parroquia').options[0].textContent = 'Primero elige el municipio';
     verCampo('parroquia', !libre, true); verCampo('parroquiaOtra', libre || F('parroquia').value === OTRA, true);
   }
+  /* Padre y madre pueden ir en blanco; si se llena alguno, el nombre y la fecha de nacimiento son obligatorios */
+  const applyFam = () => ['padre', 'madre'].forEach(p => { const on = ['Nombre', 'Cedula', 'Telefono', 'Nacimiento', 'Email'].some(k => F(p + k).value.trim()) || radio('quienFirma') === p; F(p + 'Nombre').required = F(p + 'Nacimiento').required = on; });
   const applyPago = () => { const si = radio('yaPago') === 'si'; $('#pagoBox').classList.toggle('hidden', !si); ['pagoMetodo', 'pagoMonto', 'pagoFecha'].forEach(n => setReq(n, si)); };
   const applyAll = () => { applyDoc(); applyCat(); applyLugar(); applyParr(); applyPago(); paintClauses(); };
 
@@ -185,13 +187,15 @@
   function clearErr(f) { f.classList.remove('invalid'); const m = $('.err-msg', f); if (m) m.remove(); }
   function err(n, msg) { const f = $('[data-f=' + n + ']'); clearErr(f); f.classList.add('invalid'); f.insertAdjacentHTML('beforeend', '<small class="err-msg">' + esc(msg) + '</small>'); return F(n); }
   function valid() {
+    applyFam();
     const s = steps[cur], bad = [];
     $$('.field', s).forEach(f => { clearErr(f); const i = $('[required]', f); if (i && !i.value.trim() && !f.closest('.hidden')) bad.push(err(f.dataset.f, 'Falta este dato')); });
     const v = n => F(n).value.trim(), has = n => s.contains(F(n)) && v(n);
     if (has('documento') && F('tipoDoc').value !== 'P' && U.onlyDigits(v('documento')).length < 5) bad.push(err('documento', 'Revisa el número: tiene muy pocos dígitos'));
     if (has('fechaNacimiento')) { const a = U.age(v('fechaNacimiento')); if (a < 0 || a > 70) bad.push(err('fechaNacimiento', 'Revisa la fecha')); else if (!C.catPorNacimiento(v('fechaNacimiento'))) bad.push(err('fechaNacimiento', 'La escuela recibe atletas desde los ' + CFG.EDAD_MIN + ' años')); }
     TELS.forEach(n => { const m = has(n) && UI.telError(F(n), n === 'repTelefono'); if (m) bad.push(err(n, m)); });
-    if (has('repEmail') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('repEmail'))) bad.push(err('repEmail', 'Revisa el correo'));
+    ['padreEmail', 'madreEmail', 'repEmail'].forEach(n => { if (has(n) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v(n))) bad.push(err(n, 'Revisa el correo')); });
+    ['padreNacimiento', 'madreNacimiento', 'repNacimiento'].forEach(n => { if (!has(n)) return; const a = U.age(v(n)); if (a < 14 || a > 105) bad.push(err(n, 'Revisa la fecha: es la del adulto, no la del atleta')); });
     if (bad.length) { bad[0].focus({ preventScroll: true }); bad[0].closest('.field').scrollIntoView({ block: 'center', behavior: 'smooth' }); return false; }
     if (s.contains($('#nivelCards')) && !radio('nivel')) { UI.toast('Elige en qué grupo está el atleta', 'warn'); $('#nivelCards').scrollIntoView({ block: 'center', behavior: 'smooth' }); return false; }
     if (cur === steps.length - 1) {
@@ -242,7 +246,7 @@
     ['repCedula', 'padreCedula', 'madreCedula', 'autCedula'].forEach(n => { d[n] = U.onlyDigits(d[n]); });
     d.lugarNacimiento = lugarTexto(d); if (!LG.ESTADOS[d.nacPais]) { d.nacEstado = ''; d.nacCiudad = OTRA; } if (d.nacCiudad === OTRA) d.nacCiudad = U.title(d.nacCiudadOtra).trim(); delete d.nacCiudadOtra;
     if (d.parroquia === OTRA || !LG.PARROQUIAS[d.municipio]) d.parroquia = U.title(d.parroquiaOtra).trim(); delete d.parroquiaOtra;
-    d.repEmail = d.repEmail.toLowerCase(); d.categoria = C.catPorNacimiento(d.fechaNacimiento);
+    ['repEmail', 'padreEmail', 'madreEmail'].forEach(n => { d[n] = d[n].toLowerCase(); }); d.categoria = C.catPorNacimiento(d.fechaNacimiento);
     if (d.nivel === 'tercera') d.categoria = CFG.LIBRE.id;
     d.foto = foto; d.temporada = CFG.TEMPORADA; d.estado = 'pendiente'; d.origen = 'formulario'; d.creado = t.getTime();
     d.radicado = CFG.CLUB.sigla + '-' + U.iso(t).slice(2).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
@@ -279,8 +283,8 @@
   $('#pdfBtn').onclick = () => { if (pdfBlob) U.saveBlob(pdfBlob, C.PDF.filename('ficha', saved)); };
   /* Otro hijo: conserva familia y vivienda */
   $('#newBtn').onclick = () => {
-    const keep = {}; ['padre', 'madre'].forEach(p => ['Nombre', 'Cedula', 'Telefono', 'Obs'].forEach(k => { keep[p + k] = saved[p + k] || ''; }));
-    ['repNombre', 'repCedula', 'repTelefono', 'repParentesco', 'repEmail', 'direccion', 'municipio', 'parroquia', 'emergenciaNombre', 'emergenciaTelefono', 'emergenciaParentesco', 'autNombre', 'autCedula', 'autTelefono', 'autParentesco'].forEach(k => { keep[k] = saved[k] || ''; });
+    const keep = {}; ['padre', 'madre'].forEach(p => ['Nombre', 'Cedula', 'Telefono', 'Nacimiento', 'Email'].forEach(k => { keep[p + k] = saved[p + k] || ''; }));
+    ['repNombre', 'repCedula', 'repTelefono', 'repNacimiento', 'repParentesco', 'repEmail', 'direccion', 'municipio', 'parroquia', 'emergenciaNombre', 'emergenciaTelefono', 'emergenciaParentesco', 'autNombre', 'autCedula', 'autTelefono', 'autParentesco'].forEach(k => { keep[k] = saved[k] || ''; });
     keep.apellidos = saved.apellidos; try { localStorage.setItem(DRAFT, JSON.stringify(keep)); } catch (e) { } location.reload();
   };
 })();
