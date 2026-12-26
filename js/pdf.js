@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Documentos oficiales en PDF (jsPDF): ficha técnica, convenios, solvencia,
+   normas, estado de cuenta y recibo de pago. Carta, listos para imprimir.
+   C.PDF.blob(tipo, atleta, opciones)
+   ========================================================================== */
+(function () {
+  'use strict';
+  const C = window.C, { CFG, U } = C, CL = CFG.CLUB, T = CFG.TEMPORADA;
+  const INK = [23, 18, 13], GREY = [108, 98, 84], LINE = [215, 208, 195], SOFT = [248, 246, 241], RED = [201, 11, 28], GREEN = [15, 112, 49], YEL = [250, 230, 26], WHITE = [255, 255, 255];
+  let escudo = null;
+  async function load() { await U.loadScript('vendor/jspdf.umd.min.js'); if (!escudo) escudo = await U.imageToDataURL('assets/escudo.png'); }
+
+  const docId = a => a.tipoDoc === 'SC' ? 'Sin cédula' : (a.tipoDoc === 'P' ? 'Pasaporte ' : a.tipoDoc === 'CE' ? 'C.E. ' : (a.tipoDoc || 'V') + '-') + (/^\d+$/.test(a.documento || '') && a.tipoDoc !== 'CE' ? U.num(a.documento) : (a.documento || ''));
+  const ci = n => n ? (/^\d+$/.test(n) ? U.num(n) : String(n)) : '';
+  const TITULOS = { ficha: 'Ficha técnica del jugador', convenio50: 'Convenio de jugador aficionado', convenio100: 'Convenio de jugador aficionado', solvencia: 'Solvencia administrativa', normas: 'Normas de entrenamiento', estado: 'Estado de cuenta', recibo: 'Recibo de pago' };
+
+  function lienzo() {
+    const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'letter', compress: true });
+    const W = 215.9, H = 279.4, M = 16, CW = W - 2 * M;
+    const P = {
+      doc, W, H, M, CW, y: 0, fin: H - 21, cont: '', rh: 8.4,
+      font(sz, b, col) { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(sz); doc.setTextColor(...(col || INK)); return P; },
+      tri(y, h = 1.3) { [YEL, RED, GREEN].forEach((c, i) => { doc.setFillColor(...c); doc.rect(M + i * CW / 3, y, CW / 3, h, 'F'); }); },
+      agua() { doc.setGState(new doc.GState({ opacity: 0.05 })); doc.addImage(escudo, 'PNG', W / 2 - 52, H / 2 - 62, 104, 123.4, 'esc', 'FAST'); doc.setGState(new doc.GState({ opacity: 1 })); },
+      /* Membrete. chip: [etiqueta, valor] a la derecha */
+      head(titulo, sub, chip) {
+        doc.addImage(escudo, 'PNG', M, 10, 21.9, 26, 'esc', 'FAST');
+        P.font(14.5, 1).doc.text(CL.nombre.toUpperCase(), M + 27, 18);
+        P.font(8.4, 0, GREY); doc.text('R.I.F. ' + CL.rif, M + 27, 23); doc.text(doc.splitTextToSize(CL.afiliacion + '.', 125), M + 27, 27);
+        P.tri(39); P.agua();
+        P.y = 50; P.font(17, 1); doc.text(titulo, M, P.y);
+        if (sub) { P.font(9, 0, GREY); doc.text(sub, M, P.y + 5.4); }
+        if (chip) { P.font(8, 0, GREY); doc.text(chip[0], W - M, P.y - 4.8, { align: 'right' }); P.font(12.5, 1, RED); doc.text(String(chip[1]), W - M, P.y + 0.6, { align: 'right' }); }
+        P.y += sub ? 11 : 7; P.cont = titulo; return P;
+      },
+      page() { doc.addPage(); doc.addImage(escudo, 'PNG', M, 9, 10.1, 12, 'esc', 'FAST'); P.font(9, 1); doc.text(CL.nombre, M + 14, 14.5); P.font(8, 0, GREY); doc.text(P.cont, M + 14, 18.5); P.tri(23, 0.9); P.agua(); P.y = 31; },
+      need(h) { if (P.y + h > P.fin) P.page(); },
+      sec(t, h = 16) { P.need(h); doc.setFillColor(...INK); doc.rect(M, P.y, CW, 6, 'F'); P.font(8.8, 1, WHITE); doc.text(t, M + 2.6, P.y + 4.2); P.y += 6; },
+      /* filas de [etiqueta, valor, ancho relativo] */
+      row(cells, w = CW) {
+        const tot = cells.reduce((a, c) => a + (c[2] || 1), 0); P.font(9, 1);
+        const ls = cells.map(c => doc.splitTextToSize(c[1] == null || c[1] === '' ? ' ' : String(c[1]), w * (c[2] || 1) / tot - 4));
+        const h = P.rh + (Math.max(...ls.map(l => l.length)) - 1) * 3.8; P.need(h); let x = M;
+        cells.forEach((c, i) => { const cw = w * (c[2] || 1) / tot; doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, P.y, cw, h); P.font(6.8, 0, GREY); doc.text(c[0], x + 2, P.y + 3); P.font(9, 1); doc.text(ls[i], x + 2, P.y + P.rh - 1.5); x += cw; });
+        P.y += h;
+      },
+      /* Párrafo con **negritas**, justificado a mano */
+      para(txt, o = {}) {
+        const sz = o.size || 10.5, lh = o.lh || sz * 0.52, x0 = M + (o.ind || 0), w = CW - (o.ind || 0);
+        const tok = []; let fin = true; txt.split('**').forEach((s, i) => { s.split(/\s+/).filter(Boolean).forEach((p, k) => tok.push({ p, b: i % 2, pega: k === 0 && i > 0 && !fin && !/^\s/.test(s) })); if (s) fin = /\s$/.test(s); });
+        doc.setFontSize(sz); const an = t => { doc.setFont('helvetica', t.b ? 'bold' : 'normal'); return doc.getTextWidth(t.p); }; doc.setFont('helvetica', 'normal'); const sp = doc.getTextWidth(' ');
+        const lines = []; let L = [], lw = 0;
+        tok.forEach(t => { t.w = an(t); const g = L.length && !t.pega ? sp : 0; if (lw + g + t.w > w && L.length && !t.pega) { lines.push(L); L = []; lw = 0; } lw += (L.length && !t.pega ? sp : 0) + t.w; L.push(t); }); if (L.length) lines.push(L);
+        lines.forEach((l, i) => {
+          P.need(lh); const huecos = l.filter((t, k) => k && !t.pega).length, sum = l.reduce((a, t) => a + t.w, 0), g = i < lines.length - 1 && huecos ? (w - sum) / huecos : sp; let x = x0;
+          doc.setTextColor(...(o.color || INK)); l.forEach((t, k) => { if (k && !t.pega) x += g; doc.setFont('helvetica', t.b ? 'bold' : 'normal'); doc.setFontSize(sz); doc.text(t.p, x, P.y + sz * 0.35); x += t.w; }); P.y += lh;
+        });
+      },
+      /* Firmas: [{img, nombre, rol}] */
+      firmas(fs, alto = 20) {
+        P.need(alto + 10); const g = 8, w = (CW - g * (fs.length - 1)) / fs.length;
+        fs.forEach((f, i) => { const x = M + i * (w + g); if (f.img) try { const iw = Math.min(w, (alto - 3) * 3.69); doc.addImage(f.img, 'PNG', x + (w - iw) / 2, P.y + 1, iw, iw / 3.69); } catch (e) { } doc.setDrawColor(...INK); doc.setLineWidth(0.3); doc.line(x, P.y + alto, x + w, P.y + alto); P.font(8.4, 1); doc.text(doc.splitTextToSize(f.nombre || ' ', w), x + w / 2, P.y + alto + 4, { align: 'center' }); P.font(7.8, 0, GREY); doc.text(f.rol, x + w / 2, P.y + alto + (doc.splitTextToSize(f.nombre || ' ', w).length > 1 ? 11 : 8), { align: 'center' }); });
+        P.y += alto + 13;
+      },
+      tabla(cols, rows, vacio) {
+        const tot = cols.reduce((a, c) => a + c.w, 0); const cab = () => { let x = M; doc.setFillColor(...INK); doc.rect(M, P.y, CW, 6.6, 'F'); cols.forEach(c => { const w = CW * c.w / tot; P.font(8.2, 1, WHITE); doc.text(c.t, c.r ? x + w - 2.4 : x + 2.4, P.y + 4.5, c.r ? { align: 'right' } : {}); x += w; }); P.y += 6.6; };
+        P.need(20); cab(); if (!rows.length) { P.font(9, 0, GREY); doc.text(vacio || 'Sin registros', M + 2.4, P.y + 5); P.y += 8; }
+        rows.forEach(r => {
+          P.font(8.8, 0); const ls = r.map((v, i) => doc.splitTextToSize(String(v == null || v === '' ? '—' : v), CW * cols[i].w / tot - 4.4)), h = 3 + Math.max(...ls.map(l => l.length)) * 3.9; if (P.y + h > P.fin) { P.page(); cab(); }
+          let x = M; ls.forEach((l, i) => { const w = CW * cols[i].w / tot; P.font(8.8, cols[i].b, cols[i].col && cols[i].col(r)); l.forEach((t, k) => doc.text(t, cols[i].r ? x + w - 2.4 : x + 2.4, P.y + 4.5 + k * 3.9, cols[i].r ? { align: 'right' } : {})); x += w; });
+          P.y += h; doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(M, P.y, M + CW, P.y);
+        });
+      },
+      pie(extra) {
+        const n = doc.getNumberOfPages();
+        for (let i = 1; i <= n; i++) {
+          doc.setPage(i); P.tri(H - 18, 0.8); P.font(7.8, 0, GREY); doc.text(CL.telefonos + '   |   ' + CL.redes + '   |   ' + CL.email, M, H - 13); doc.text((extra ? extra + '   |   ' : '') + 'Generado el ' + U.fdatetime(Date.now()), M, H - 9); doc.text('Página ' + i + ' de ' + n, W - M, H - 9, { align: 'right' });
+          if (!C.HAS_FB) { doc.setGState(new doc.GState({ opacity: 0.1 })); P.font(64, 1, RED); doc.text('PRUEBA', W / 2, H / 2 + 30, { align: 'center', angle: 35 }); doc.setGState(new doc.GState({ opacity: 1 })); }
+        }
+        return doc;
+      }
+    };
+    return P;
+  }
+  const club = o => { const p = o.priv || {}; return { director: { img: p.firmaDirector, nombre: CL.director, rol: CL.cargoDirector }, presi: p }; };
+  const hoy = ts => { const d = ts ? new Date(ts) : new Date(); return d.getDate() + ' de ' + U.MESES[d.getMonth()].toLowerCase() + ' de ' + d.getFullYear(); };
+
+  const DOCS = {
+    ficha(P, a, o) {
+      const d = P.doc, adj = o.adj || {}, M = P.M, CW = P.CW; P.rh = 7.3;
+      P.head('Ficha técnica del jugador', 'Temporada ' + T + '. Registrada el ' + U.fdatetime(a.creado), ['Radicado', a.radicado || '—']);
+      P.sec('Datos personales'); const y0 = P.y, w = CW - 34;
+      P.row([['Nombres', a.nombres], ['Apellidos', a.apellidos]], w);
+      P.row([['Cédula', docId(a), 1.2], ['Nacimiento', U.fdate(a.fechaNacimiento)], ['Edad', U.age(a.fechaNacimiento) + ' años', .7], ['Género', a.genero, .9]], w);
+      P.row([['Dirección', a.direccion]], w); P.row([['Municipio', a.municipio], ['Parroquia', a.parroquia]], w);
+      P.row([['Lugar de nacimiento', a.lugarNacimiento], ['Teléfonos de contacto', [a.repTelefono, a.telefono].filter(Boolean).join(' / ')]], w);
+      const h = Math.max(P.y - y0, 42); d.setDrawColor(...LINE); d.rect(M + w, y0, 34, h);
+      if (a.foto) try { d.addImage(a.foto, 'JPEG', M + w + 1.5, y0 + (h - 37.2) / 2, 31, 37.2); } catch (e) { } else { P.font(8, 0, GREY); d.text('Foto', M + w + 17, y0 + h / 2, { align: 'center' }); }
+      P.y = y0 + h;
+      P.row([['Posiciones de juego', [a.posicion, a.posicion2].filter(Boolean).join(' / '), 2], ['Pierna hábil', a.pieHabil], ['Talla uniforme', a.talla], ['Calzado', a.calzado, .8], ['Estatura', a.estatura ? a.estatura + ' cm' : '', .8], ['Peso', a.peso ? a.peso + ' kg' : '', .8]]);
+      P.row([['¿Padece alguna enfermedad?', a.enfermedad || 'Ninguna', 1.4], ['¿Toma algún medicamento?', a.medicamento || 'Ninguno', 1.4], ['Alergias', a.alergias || 'Ninguna'], ['Sangre', a.sangre, .5]]);
+      P.row([['Casa de estudio', a.casaEstudio, 2], ['Año / semestre', a.anioEstudio]]); P.y += 1.7;
+      P.sec('Categoría actual'); const niv = (CFG.NIVELES.find(n => n.id === a.nivel) || {}).nombre || 'Nuevo ingreso';
+      P.row([['Categoría', C.catLabel(a.categoria)], ['Grupo', niv], ['Compite en', (a.competencias || []).map(k => (CFG.TIPOS_TORNEO.find(t => t.id === k) || {}).nombre).filter(Boolean).join(', ')], ['Entrenador(a)', a.entrenador]]); P.y += 1.7;
+      P.sec('Otras actividades deportivas o académicas'); const ac = a.actividades && a.actividades.length ? a.actividades : [{}];
+      ac.forEach(x => P.row([['Detalle', x.detalle, 2], ['Días de la semana', x.dias, 1.4], ['Horas', x.horas]])); P.y += 1.7;
+      P.sec('Datos familiares');
+      P.row([['Padre', a.padreNombre, 1.7], ['Cédula', ci(a.padreCedula)], ['Teléfono', a.padreTelefono], ['Observaciones', a.padreObs, 1.2]]);
+      P.row([['Madre', a.madreNombre, 1.7], ['Cédula', ci(a.madreCedula)], ['Teléfono', a.madreTelefono], ['Observaciones', a.madreObs, 1.2]]);
+      P.row([['Otro representante autorizado', a.autNombre, 1.7], ['Cédula', ci(a.autCedula)], ['Teléfono', a.autTelefono], ['Parentesco', a.autParentesco, 1.2]]);
+      P.row([['En emergencia llamar a', a.emergenciaNombre, 1.7], ['Teléfono', a.emergenciaTelefono], ['Parentesco', a.emergenciaParentesco], ['Correo del representante', a.repEmail, 1.2]]); P.y += 1.7;
+      P.sec('Datos económicos'); const pg = adj.pago, ab = o.cta ? C.estadoCuenta(o.cta).abonos.slice(-3) : [];
+      if (ab.length) ab.forEach(x => P.row([['Pago', U.money(x.monto), .8], ['Detalle / medio de pago', [x.detalle, x.metodo].filter(Boolean).join(' / '), 2.2], ['Fecha', U.fdate(x.fecha)], ['Referencia', x.referencia]]));
+      else P.row([['Pago de inscripción', pg ? pg.monto : 'Pendiente', 1], ['Medio de pago', pg ? pg.metodo + ' (reportado por la familia)' : '', 1.8], ['Fecha', pg ? U.fdate(pg.fecha) : ''], ['Referencia', pg ? pg.referencia : '']]);
+      P.y += 4; P.need(38); P.font(9, 1); d.text('Declaración de compromiso', M, P.y); P.y += 1.6; P.para(C.LEGAL.COMPROMISO, { size: 8.6, lh: 4 }); P.y += 1;
+      const ad = U.age(a.fechaNacimiento) >= 18;
+      P.firmas(ad ? [{ img: adj.firmaRep, nombre: U.fullName(a), rol: 'Atleta. ' + docId(a) }, { nombre: '', rol: 'Por el club' }] : [{ img: adj.firmaAtleta, nombre: U.fullName(a), rol: 'Alumno' }, { img: adj.firmaRep, nombre: a.repNombre, rol: 'Representante (' + (a.repParentesco || '').toLowerCase() + '). C.I. ' + ci(a.repCedula) }, { nombre: '', rol: 'Por el club' }], 14);
+      return a.codigo ? 'Verificación ' + a.codigo : '';
+    },
+    convenio(P, a, o, pct) {
+      const pr = club(o).presi, ad = U.age(a.fechaNacimiento) >= 18;
+      P.head('Convenio de jugador aficionado', pct === 50 ? 'Media beca: exoneración del 50% de la mensualidad' : 'Exoneración del 100% de la mensualidad', ['Temporada', T]);
+      const L = (v, n = 30) => v ? '**' + v + '**' : '_'.repeat(n);
+      P.para('Entre el Club **' + CL.nombre.toUpperCase() + '**, identificado con **R.I.F. ' + CL.rif + '**, perteneciente a la Asociación de Fútbol del Estado Zulia, representado en este acto por el ciudadano **' + CL.presidente.toUpperCase() + '**, portador de la cédula de identidad ' + L(pr.presidenteCedula, 16) + ', en su carácter de Presidente, por una parte, y por la otra, el (la) ciudadano(a) ' + L(U.fullName(a)) + ', titular de la cédula de identidad ' + L(docId(a)) + ', con fecha de nacimiento ' + L(U.fdate(a.fechaNacimiento)) + ', quien en lo sucesivo se denominará **el jugador**, se conviene suscribir el presente convenio' +
+        (ad ? '. El jugador declara que los datos suministrados son veraces,' : ', y yo, ' + L(a.repNombre) + ', con cédula de identidad ' + L(ci(a.repCedula), 16) + ', en mi carácter de **representante legal del jugador(a)**, suscribo el presente convenio, declaro que los datos suministrados son veraces,') + ' reconociendo a su vez las obligaciones con el Club antes mencionado, con las consecuencias reglamentarias que este acto conlleva.', { size: 10, lh: 5 });
+      P.y += 7; P.font(11.5, 1); P.doc.text('Cláusulas del convenio', P.M, P.y); P.y += 3.4;
+      C.LEGAL.CONVENIO(pct).forEach((t, i) => { P.need(12); P.font(10, 1, RED); P.doc.text((i + 1) + '.', P.M, P.y + 3.5); P.para(t, { size: 10, lh: 4.8, ind: 7 }); P.y += 1.9; });
+      P.y += 3; P.need(38); P.font(10, 0); P.doc.text('Fecha: ' + hoy(), P.M, P.y); P.y += 3;
+      P.firmas([{ nombre: CL.presidente, rol: 'El Club (firma y sello)' }, { nombre: U.fullName(a), rol: 'El jugador' }].concat(ad ? [] : [{ nombre: a.repNombre, rol: 'El representante legal' }], [{ nombre: 'Asociación Zulia', rol: 'Firma y sello' }]), 22);
+    },
+    convenio50(P, a, o) { return DOCS.convenio(P, a, o, 50); },
+    convenio100(P, a, o) { return DOCS.convenio(P, a, o, 100); },
+    solvencia(P, a, o) {
+      const num = o.num + ' - ' + (o.anio || new Date().getFullYear());
+      P.head('Solvencia administrativa', 'Emitida el ' + hoy(o.fecha), ['Solvencia N.°', num]);
+      P.y += 8; P.para('Por medio de la presente hacemos constar que el atleta **' + U.fullName(a).toUpperCase() + '**, identificado con cédula de identidad **' + docId(a) + '**, categoría **' + C.catLabel(a.categoria) + '**, se encuentra **solvente administrativamente** con la ' + CL.nombre.toUpperCase() + ' en cuanto a lo referente a **inscripción, mensualidad y aportes de torneos de liga y asociados**, de acuerdo a su categoría de competencia.', { size: 12, lh: 7 });
+      P.y += 5; P.para('Por lo tanto, **autorizamos su proceso de inscripción para el año deportivo ' + (o.para || T) + '** en la ' + CL.nombre.toUpperCase() + ' o en otra academia asociada, si es su preferencia.', { size: 12, lh: 7 });
+      P.y += 14; const x = P.M + P.CW / 2 - 42; const f = club(o).director;
+      if (f.img) try { P.doc.addImage(f.img, 'PNG', x + 10, P.y, 64, 17.3); } catch (e) { }
+      P.doc.setDrawColor(...INK); P.doc.line(x, P.y + 20, x + 84, P.y + 20); P.font(11, 1); P.doc.text(CL.director, P.W / 2, P.y + 25.5, { align: 'center' }); P.font(9.5, 0, GREY); P.doc.text(CL.cargoDirector, P.W / 2, P.y + 30, { align: 'center' }); P.y += 40;
+      return 'Verificación ' + (o.codigo || '');
+    },
+    normas(P, a) {
+      const N = C.LEGAL.NORMAS; P.head('Normas de entrenamiento', 'Vigentes desde el ' + N.vigencia, ['Temporada', T]); P.y += 2;
+      [['Los alumnos deben', N.alumnos], ['Los padres y representantes deben', N.padres]].forEach(([t, l]) => { P.sec(t); P.y += 3; l.forEach((x, i) => { P.need(10); P.font(9.8, 1, RED); P.doc.text((i + 1) + '.', P.M, P.y + 3.4); P.para(x, { size: 9.8, lh: 4.6, ind: 7 }); P.y += 1.6; }); P.y += 2; });
+      P.y += 2; P.firmas(a ? [{ nombre: CL.director, rol: CL.cargoDirector }, { nombre: U.fullName(a), rol: 'Alumno' }, { nombre: a.repNombre || U.fullName(a), rol: 'Representante' }] : [{ nombre: CL.director, rol: CL.cargoDirector }], 15);
+    },
+    estado(P, a, o) {
+      const e = C.estadoCuenta(o.cta); const pf = CFG.PERFILES[e.perfil];
+      P.head('Estado de cuenta', 'Al ' + hoy(), ['Saldo pendiente', U.money(e.debe)]);
+      P.row([['Atleta', U.fullName(a), 1.8], ['Cédula', docId(a)], ['Categoría', C.catLabel(a.categoria)], ['Perfil', pf.nombre, .8]]); P.row([['Representante', a.repNombre, 1.8], ['Teléfono', a.repTelefono], ['Total pagado', U.money(e.pagado)], ['Saldo a favor', U.money(e.favor), 0.8]]); P.y += 8;
+      P.font(11, 1); P.doc.text('Cargos', P.M, P.y); P.y += 1.7;
+      const EST = { pagado: 'Pagado', mora: 'Vencido', abonado: 'Abonado', pendiente: 'Pendiente' };
+      P.tabla([{ t: 'Concepto', w: 3.2 }, { t: 'Vence', w: 1.2 }, { t: 'Valor', w: 1, r: 1 }, { t: 'Pagado', w: 1, r: 1 }, { t: 'Debe', w: 1, r: 1, b: 1 }, { t: 'Estado', w: 1.1, b: 1, col: r => ({ Pagado: GREEN, Vencido: RED })[r[5]] }], e.cargos.map(c => [c.concepto, U.fdate(c.vence || c.fecha), U.money(c.monto), U.money(c.pagado), U.money(c.debe), EST[c.estado]]), 'Sin cargos registrados');
+      P.y += 7; P.need(24); P.font(11, 1); P.doc.text('Pagos recibidos', P.M, P.y); P.y += 1.7;
+      P.tabla([{ t: 'Fecha', w: 1.1 }, { t: 'Recibo', w: 1 }, { t: 'Medio de pago', w: 1.6 }, { t: 'Referencia', w: 1.6 }, { t: 'Valor', w: 1, r: 1, b: 1 }], e.abonos.map(x => [U.fdate(x.fecha), x.recibo, x.metodo, x.referencia, U.money(x.monto)]), 'Sin pagos registrados');
+      if (o.cuentaPago && e.debe > 0) { P.y += 6; P.need(20); P.font(9.5, 1); P.doc.text('Datos para pagar', P.M, P.y); P.y += 4.4; P.font(9.5, 0); const l = P.doc.splitTextToSize(o.cuentaPago, P.CW); P.doc.text(l, P.M, P.y); P.y += l.length * 4.4; }
+    },
+    recibo(P, a, o) {
+      const b = o.abono, e = C.estadoCuenta(o.cta); P.head('Recibo de pago', 'Fecha del pago: ' + U.fdate(b.fecha), ['Recibo N.°', b.recibo || '—']);
+      P.y += 2; P.doc.setFillColor(...SOFT); P.doc.roundedRect(P.M, P.y, P.CW, 24, 3, 3, 'F'); P.font(9.5, 0, GREY); P.doc.text('Recibimos la cantidad de', P.M + 6, P.y + 8); P.font(25, 1, GREEN); P.doc.text(U.money(b.monto) + ' ' + CFG.MONEDA.codigo, P.M + 6, P.y + 18.5);
+      if (b.montoBs) { P.font(9.5, 0, GREY); P.doc.text('Pagado en bolívares', P.W - P.M - 6, P.y + 8, { align: 'right' }); P.font(12, 1); P.doc.text('Bs. ' + (+b.montoBs).toLocaleString(CFG.LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }), P.W - P.M - 6, P.y + 14, { align: 'right' }); P.font(8.5, 0, GREY); P.doc.text('Tasa: ' + b.tasa, P.W - P.M - 6, P.y + 19, { align: 'right' }); }
+      P.y += 29; P.row([['Atleta', U.fullName(a), 1.8], ['Cédula', docId(a)], ['Categoría', C.catLabel(a.categoria)]]); P.row([['Por concepto de', b.detalle || 'Abono a cuenta']]); P.row([['Medio de pago', b.metodo], ['Referencia', b.referencia], ['Recibido por', b.por], ['Saldo pendiente hoy', U.money(e.debe)]]);
+      P.y += 10; P.firmas([{ nombre: b.por, rol: 'Administración' }, { nombre: a.repNombre || U.fullName(a), rol: 'Quien paga' }], 18);
+    }
+  };
+  async function blob(tipo, a, o = {}) { await load(); const P = lienzo(); const extra = DOCS[tipo](P, a, o); return P.pie(extra).output('blob'); }
+  const filename = (tipo, a) => (TITULOS[tipo] + (tipo === 'convenio50' ? ' media beca' : tipo === 'convenio100' ? ' exonerado' : '') + (a ? ' ' + U.fullName(a) : '') + ' ' + T).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_') + '.pdf';
+  C.PDF = { blob, filename, TITULOS, docId };
+})();
