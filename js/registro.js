@@ -73,12 +73,36 @@
       F('repParentesco').value = q === 'madre' ? 'Madre' : 'Padre'; rep = q;
     } else if (copy && q === 'otro' && rep && rep !== 'otro') { ['repNombre', 'repCedula', 'repTelefono', 'repParentesco'].forEach(n => { F(n).value = ''; }); rep = 'otro'; }
   }
-  function applyParr() {
-    const l = CAT.PARROQUIAS[F('municipio').value] || []; $('#dlParr').innerHTML = l.map(x => opt(x)).join('');
-    F('parroquia').placeholder = l.length ? 'Escribe o elige de la lista' : 'Nombre de la parroquia';
+  /* ── Lugares: listas en cascada; “Otra” abre un campo para escribir ── */
+  const LG = C.LUGARES, OTRA = LG.OTRA;
+  const lista = (n, l, v, otra) => { F(n).innerHTML = opt('', 'Selecciona') + l.map(x => opt(x)).join('') + (otra ? opt(OTRA, otra) : ''); F(n).value = l.includes(v) || v === OTRA ? v : ''; };
+  const verCampo = (n, on, req) => { $('[data-f=' + n + ']').classList.toggle('hidden', !on); setReq(n, !!(on && req)); };
+  const etiqueta = (n, t) => { $('[data-f=' + n + '] label').firstChild.textContent = t + ' '; };
+  F('nacPais').innerHTML = LG.PAISES.map(x => opt(x)).join('');
+  function applyLugar(o) {
+    const d = o || { nacPais: F('nacPais').value, nacEstado: F('nacEstado').value, nacCiudad: F('nacCiudad').value };
+    const pais = LG.PAISES.includes(d.nacPais) ? d.nacPais : 'Venezuela', est = LG.ESTADOS[pais]; F('nacPais').value = pais;
+    verCampo('nacEstado', est, true); verCampo('nacCiudad', est, true);
+    if (est) {
+      const ks = LG.orden(Object.keys(est)); lista('nacEstado', ks, d.nacEstado || (pais === 'Venezuela' ? 'Zulia' : ''));
+      etiqueta('nacEstado', pais === 'Colombia' ? 'Departamento de nacimiento' : 'Estado de nacimiento');
+      const cs = LG.orden(est[F('nacEstado').value] || []); lista('nacCiudad', cs, d.nacCiudad || (cs.length === 1 ? cs[0] : ''), cs.length && 'Otra ciudad o pueblo'); F('nacCiudad').disabled = !cs.length;
+    }
+    verCampo('nacCiudadOtra', !est || F('nacCiudad').value === OTRA, true);
+    etiqueta('nacCiudadOtra', est ? 'Escribe la ciudad o pueblo' : 'Ciudad de nacimiento'); F('nacCiudadOtra').placeholder = pais === 'Otro país' ? 'Ciudad y país' : 'Solo el nombre de la ciudad';
+  }
+  function lugarTexto(d) { // “Maracaibo, Zulia” · “Maicao, La Guajira, Colombia” · “Lima, Perú”
+    const est = LG.ESTADOS[d.nacPais], c = !est || d.nacCiudad === OTRA ? U.title(d.nacCiudadOtra).trim() : d.nacCiudad;
+    return [c, est && d.nacEstado !== c && d.nacEstado, d.nacPais !== 'Venezuela' && d.nacPais !== 'Otro país' && d.nacPais].filter(Boolean).join(', ');
+  }
+  function applyParr(o) {
+    const m = F('municipio').value, l = LG.orden(LG.PARROQUIAS[m] || []), libre = m && !l.length; let v = o ? o.parroquia || '' : F('parroquia').value;
+    if (o && v && v !== OTRA && !l.includes(v)) { F('parroquiaOtra').value = v; v = OTRA; }
+    lista('parroquia', l, v, l.length && 'No aparece en la lista'); F('parroquia').disabled = !l.length; if (!m) F('parroquia').options[0].textContent = 'Primero elige el municipio';
+    verCampo('parroquia', !libre, true); verCampo('parroquiaOtra', libre || F('parroquia').value === OTRA, true);
   }
   const applyPago = () => { const si = radio('yaPago') === 'si'; $('#pagoBox').classList.toggle('hidden', !si); ['pagoMetodo', 'pagoMonto', 'pagoFecha'].forEach(n => setReq(n, si)); };
-  const applyAll = () => { applyDoc(); applyCat(); applyParr(); applyPago(); paintClauses(); };
+  const applyAll = () => { applyDoc(); applyCat(); applyLugar(); applyParr(); applyPago(); paintClauses(); };
 
   /* ── Otras actividades ── */
   const acts = $('#acts');
@@ -143,13 +167,13 @@
       else if (Array.isArray(v)) els.forEach(e => { e.checked = v.includes(e.value); });
       else if (els[0].type === 'checkbox') els[0].checked = !!v; else els[0].value = v;
     });
-    rep = o.quienFirma || '';
+    rep = o.quienFirma || ''; applyLugar(o); applyParr(o);
   }
   const saveNow = () => { if (saved) return; const d = collect(); C.LEGAL.CLAUSULAS.forEach(c => delete d[c.id]); d._foto = foto; d._step = cur; try { localStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) { } };
   const saveDraft = U.debounce(saveNow, 400);
   form.addEventListener('input', e => { const f = e.target.closest('.field'); if (f) clearErr(f); saveDraft(); });
   form.addEventListener('change', e => {
-    const n = e.target.name; if (n === 'tipoDoc') applyDoc(); if (n === 'fechaNacimiento') applyCat(); if (n === 'municipio') applyParr(); if (n === 'yaPago') applyPago(); if (n === 'quienFirma') applyRep(true);
+    const n = e.target.name; if (n === 'tipoDoc') applyDoc(); if (n === 'fechaNacimiento') applyCat(); if (n === 'municipio') { F('parroquiaOtra').value = ''; applyParr(); } if (n === 'parroquia') applyParr(); if (n === 'nacPais') { F('nacEstado').value = F('nacCiudad').value = F('nacCiudadOtra').value = ''; } if (n === 'nacEstado') { F('nacCiudad').value = F('nacCiudadOtra').value = ''; } if (/^nac(Pais|Estado|Ciudad)$/.test(n)) { applyLugar(); ['nacEstado', 'nacCiudad', 'nacCiudadOtra'].forEach(k => clearErr($('[data-f=' + k + ']'))); } if (n === 'yaPago') applyPago(); if (n === 'quienFirma') applyRep(true);
     paintClauses(); saveDraft();
   });
   form.addEventListener('submit', e => e.preventDefault());
@@ -179,7 +203,7 @@
   /* ── Navegación ── */
   function resumen() {
     const d = collect(), doc = d.tipoDoc === 'SC' ? 'Aún no tiene cédula' : d.tipoDoc + '-' + d.documento;
-    const r = [['Atleta', d.nombres + ' ' + d.apellidos], ['Documento', doc], ['Nacimiento', U.fdate(d.fechaNacimiento)], ['Categoría', C.catLabel(C.catPorNacimiento(d.fechaNacimiento))], ['Representante', d.repNombre || 'El mismo atleta'], ['WhatsApp', d.repTelefono], ['Talla y calzado', [d.talla, d.calzado].filter(Boolean).join(' / ')], ['Emergencia', d.emergenciaNombre + ', ' + d.emergenciaTelefono], ['Enfermedad', d.enfermedad], ['Pago de inscripción', d.yaPago === 'si' ? 'Reportado: ' + d.pagoMonto + ' por ' + d.pagoMetodo : 'Pendiente']];
+    const r = [['Atleta', d.nombres + ' ' + d.apellidos], ['Documento', doc], ['Nacimiento', U.fdate(d.fechaNacimiento)], ['Lugar de nacimiento', lugarTexto(d)], ['Categoría', C.catLabel(C.catPorNacimiento(d.fechaNacimiento))], ['Representante', d.repNombre || 'El mismo atleta'], ['WhatsApp', d.repTelefono], ['Talla y calzado', [d.talla, d.calzado].filter(Boolean).join(' / ')], ['Emergencia', d.emergenciaNombre + ', ' + d.emergenciaTelefono], ['Enfermedad', d.enfermedad], ['Pago de inscripción', d.yaPago === 'si' ? 'Reportado: ' + d.pagoMonto + ' por ' + d.pagoMetodo : 'Pendiente']];
     $('#sum').innerHTML = r.map(x => '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1] || '—') + '</dd></div>').join('');
   }
   function show(i, scroll) {
@@ -214,6 +238,8 @@
     if (d.tipoDoc === 'SC') d.documento = 'SC' + U.onlyDigits(d.repCedula) + '-' + d.fechaNacimiento.replace(/-/g, '');
     else d.documento = d.tipoDoc === 'P' ? d.documento.toUpperCase().replace(/[^A-Z0-9]/g, '') : U.onlyDigits(d.documento);
     ['repCedula', 'padreCedula', 'madreCedula', 'autCedula'].forEach(n => { d[n] = U.onlyDigits(d[n]); });
+    d.lugarNacimiento = lugarTexto(d); if (!LG.ESTADOS[d.nacPais]) { d.nacEstado = ''; d.nacCiudad = OTRA; } if (d.nacCiudad === OTRA) d.nacCiudad = U.title(d.nacCiudadOtra).trim(); delete d.nacCiudadOtra;
+    if (d.parroquia === OTRA || !LG.PARROQUIAS[d.municipio]) d.parroquia = U.title(d.parroquiaOtra).trim(); delete d.parroquiaOtra;
     d.repEmail = d.repEmail.toLowerCase(); d.categoria = C.catPorNacimiento(d.fechaNacimiento);
     if (d.nivel === 'tercera') d.categoria = CFG.LIBRE.id;
     d.foto = foto; d.temporada = CFG.TEMPORADA; d.estado = 'pendiente'; d.origen = 'formulario'; d.creado = t.getTime();

@@ -120,10 +120,6 @@
     LINEAS: { 'Portero': 'POR', 'Defensa central': 'DEF', 'Lateral derecho': 'DEF', 'Lateral izquierdo': 'DEF', 'Mediocentro defensivo': 'MED', 'Mediocentro': 'MED', 'Mediapunta': 'MED', 'Extremo derecho': 'DEL', 'Extremo izquierdo': 'DEL', 'Delantero centro': 'DEL', 'Segundo delantero': 'DEL' },
     TIPOS_DOC: [['V', 'V · Venezolano'], ['E', 'E · Extranjero'], ['CE', 'Cédula escolar'], ['P', 'Pasaporte'], ['SC', 'Aún no tiene cédula']],
     MUNICIPIOS: ['Maracaibo', 'San Francisco', 'Almirante Padilla', 'Baralt', 'Cabimas', 'Catatumbo', 'Colón', 'Francisco Javier Pulgar', 'Guajira', 'Jesús Enrique Lossada', 'Jesús María Semprún', 'La Cañada de Urdaneta', 'Lagunillas', 'Machiques de Perijá', 'Mara', 'Miranda', 'Rosario de Perijá', 'Santa Rita', 'Simón Bolívar', 'Sucre', 'Valmore Rodríguez', 'Otro estado'],
-    PARROQUIAS: {
-      'Maracaibo': ['Antonio Borjas Romero', 'Bolívar', 'Cacique Mara', 'Carracciolo Parra Pérez', 'Cecilio Acosta', 'Chiquinquirá', 'Coquivacoa', 'Cristo de Aranza', 'Francisco Eugenio Bustamante', 'Idelfonso Vásquez', 'Juana de Ávila', 'Luis Hurtado Higuera', 'Manuel Dagnino', 'Olegario Villalobos', 'Raúl Leoni', 'San Isidro', 'Santa Lucía', 'Venancio Pulgar'],
-      'San Francisco': ['San Francisco', 'El Bajo', 'Domitila Flores', 'Francisco Ochoa', 'Los Cortijos', 'Marcial Hernández', 'José Domingo Rus']
-    },
     SANGRE: ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'No sé'],
     TALLAS: ['4', '6', '8', '10', '12', '14', '16', 'S', 'M', 'L', 'XL', 'XXL'],
     PAGO: ['Efectivo', 'Zelle', 'Pago móvil', 'Punto de venta'],

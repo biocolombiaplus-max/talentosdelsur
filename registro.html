@@ -51,7 +51,10 @@
       <div class="field" data-f="documento"><label for="f-documento">Número de documento del atleta <b class=req>*</b></label><input id="f-documento" name="documento" type="text" required inputmode="numeric" placeholder="Sin puntos" autocomplete="off"></div>
       <div class="field" data-f="fechaNacimiento"><label for="f-fechaNacimiento">Fecha de nacimiento del atleta <b class=req>*</b></label><input id="f-fechaNacimiento" name="fechaNacimiento" type="date" required ></div>
       <div class="field" data-f="genero"><label for="f-genero">Género del atleta <b class=req>*</b></label><select id="f-genero" name="genero" required ></select></div>
-      <div class="field full" data-f="lugarNacimiento"><label for="f-lugarNacimiento">Lugar de nacimiento del atleta</label><input id="f-lugarNacimiento" name="lugarNacimiento" type="text" placeholder="Ciudad y estado"></div>
+      <div class="field" data-f="nacPais"><label for="f-nacPais">País de nacimiento <b class=req>*</b></label><select id="f-nacPais" name="nacPais" required></select></div>
+      <div class="field" data-f="nacEstado"><label for="f-nacEstado">Estado de nacimiento <b class=req>*</b></label><select id="f-nacEstado" name="nacEstado" required></select></div>
+      <div class="field" data-f="nacCiudad"><label for="f-nacCiudad">Ciudad de nacimiento <b class=req>*</b></label><select id="f-nacCiudad" name="nacCiudad" required></select></div>
+      <div class="field hidden" data-f="nacCiudadOtra"><label for="f-nacCiudadOtra">Escribe la ciudad</label><input id="f-nacCiudadOtra" name="nacCiudadOtra" type="text" placeholder="Solo el nombre de la ciudad" autocomplete="off"></div>
     </div></div><div class="catbox hidden" id="catBox"><div class="n" id="catN"></div><div><b id="catT"></b><span id="catD"></span></div></div>
   </section>
   <section class="step" data-title="Datos de la familia">
@@ -73,9 +76,10 @@
     <div class="box" ><h3>Dirección</h3><div class="form-grid">
       <div class="field full" data-f="direccion"><label for="f-direccion">Dirección de habitación <b class=req>*</b></label><input id="f-direccion" name="direccion" type="text" required placeholder="Sector, avenida, calle, casa o apartamento"></div>
       <div class="field" data-f="municipio"><label for="f-municipio">Municipio <b class=req>*</b></label><select id="f-municipio" name="municipio" required data-opts="MUNICIPIOS"></select></div>
-      <div class="field" data-f="parroquia"><label for="f-parroquia">Parroquia <b class=req>*</b></label><input id="f-parroquia" name="parroquia" type="text" required list="dlParr" autocomplete="off"></div>
+      <div class="field" data-f="parroquia"><label for="f-parroquia">Parroquia <b class=req>*</b></label><select id="f-parroquia" name="parroquia" required></select></div>
+      <div class="field hidden" data-f="parroquiaOtra"><label for="f-parroquiaOtra">Escribe la parroquia</label><input id="f-parroquiaOtra" name="parroquiaOtra" type="text" placeholder="Solo el nombre" autocomplete="off"></div>
       <div class="field" data-f="telefono"><label for="f-telefono">Teléfono del atleta</label><input id="f-telefono" name="telefono" type="tel" inputmode="tel" placeholder="0424 123 4567"><small>Si tiene uno propio.</small></div>
-    </div></div><datalist id="dlParr"></datalist><div class="box" ><h3>Estudio</h3><div class="form-grid">
+    </div></div><div class="box" ><h3>Estudio</h3><div class="form-grid">
       <div class="field" data-f="casaEstudio"><label for="f-casaEstudio">Casa de estudio</label><input id="f-casaEstudio" name="casaEstudio" type="text" placeholder="Colegio, liceo o universidad"></div>
       <div class="field" data-f="anioEstudio"><label for="f-anioEstudio">Año o semestre</label><input id="f-anioEstudio" name="anioEstudio" type="text" placeholder="Ej: 5.º grado"></div>
     </div></div><div class="box" ><h3>Otras actividades</h3><p>Deportes, cursos o tareas dirigidas. Nos ayuda a no cruzar horarios.</p><div id="acts"></div><button type="button" class="btn btn-ghost btn-sm" id="addAct">Agregar actividad</button></div>
@@ -146,7 +150,7 @@
   </div></div>
 </section>
 
-<script src="js/config.js"></script><script src="js/core.js"></script><script src="js/demo.js"></script><script src="js/legal.js"></script><script src="js/share.js"></script><script src="js/pdf.js"></script><script src="js/registro.js"></script>
+<script src="js/config.js"></script><script src="js/core.js"></script><script src="js/lugares.js"></script><script src="js/demo.js"></script><script src="js/legal.js"></script><script src="js/share.js"></script><script src="js/pdf.js"></script><script src="js/registro.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
