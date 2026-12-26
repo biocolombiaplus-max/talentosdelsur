@@ -23,6 +23,7 @@
     <h1>Inscripción Talentos del Sur 2027</h1>
     <p class="sub">Llena la ficha técnica de tu atleta desde el celular. Son 7 pasos cortos y se guarda lo que llevas, así que puedes seguir después.</p>
     <div class="row-wrap"><button class="btn btn-primary btn-lg" id="startBtn">Comenzar inscripción</button><button class="btn btn-lg btn-share" id="inviteBtn">Compartir con otra familia</button></div>
+    <a class="ver-admin hidden" data-admin href="app.html?demo=admin">Ver la plataforma del administrador (versión de prueba)</a>
     <p class="draft hidden" id="draftNote">Tienes una ficha sin terminar en este teléfono.</p>
     <ul class="need">
       <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.300M14 10h4M14 14h4"/></svg>Cédula del atleta y del representante</li>
@@ -141,7 +142,7 @@
     <button class="btn btn-wa" id="waPdfBtn" disabled>Preparando la ficha…</button>
     <button class="btn btn-ghost" id="pdfBtn">Descargar ficha técnica en PDF</button>
     <button class="btn btn-ghost" id="newBtn">Inscribir a otro hijo</button>
-    <a class="btn btn-ghost hidden" id="demoAdmin" href="app.html?demo=admin#/atletas">Ver cómo le llega al administrador</a>
+    <a class="btn btn-ghost hidden" data-admin href="app.html?demo=admin#/atletas/pendientes">Ver cómo le llega al administrador</a>
   </div></div>
 </section>
 

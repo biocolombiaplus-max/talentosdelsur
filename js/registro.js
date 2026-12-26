@@ -6,13 +6,14 @@
   const C = window.C; const { U, UI, CAT, CFG } = C; const $ = U.$, $$ = U.$$, esc = U.esc;
   const DRAFT = CFG.ID + '_ficha_borrador';
   await C.init();
-  if (!C.HAS_FB) { $('#demoNote').classList.remove('hidden'); $('#demoAdmin').classList.remove('hidden');
-    $('#demoAdmin').addEventListener('click', e => { // en la vista previa la plataforma abre encima del formulario
+  if (!C.HAS_FB) { $('#demoNote').classList.remove('hidden'); $$('[data-admin]').forEach(b => {
+    b.classList.remove('hidden');
+    b.addEventListener('click', e => { // en la vista previa la plataforma abre encima del formulario
       if (!C.PREVIEW) return; e.preventDefault(); localStorage.setItem(CFG.ID + '_demo_session', 'admin@demo.club');
       if (window.self !== window.top && window.frameElement) { location.href = 'app.html'; return; }
       const f = document.createElement('iframe'); f.src = 'app.html'; f.title = 'Plataforma del club'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999;background:#17120d'; document.body.style.overflow = 'hidden'; document.body.appendChild(f);
     });
-  }
+  }); }
   let clubPhone = CFG.CLUB.whatsappAdmin;
   C.db.get('config/publico/whatsappAdmin').then(v => { if (v) clubPhone = v; }).catch(() => { });
 
