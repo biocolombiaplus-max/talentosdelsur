@@ -42,34 +42,34 @@
   <main class="wrap">
     <div id="demoNote" class="demo-banner hidden"><b>Versión de prueba.</b> La ficha queda guardada solo en este navegador. Puedes abrir la plataforma como administrador y verla en “Por aprobar”.</div>
     <form id="form" novalidate autocomplete="on">
-  <section class="step" data-title="El atleta">
-    <h2>El atleta</h2><p class="lead">Como aparece en su cédula o partida de nacimiento.</p>
-    <div class="box" ><div class="photo-up"><label class="ph" id="photoBox" for="fotoIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></label><div><b>Foto tipo carnet</b><p>De frente, con fondo claro. Va en la ficha y en su perfil.</p><label for="fotoIn" class="btn btn-ghost btn-sm">Tomar o subir foto</label><input type="file" id="fotoIn" accept="image/*" class="hidden"></div></div><div class="form-grid">
-      <div class="field" data-f="nombres"><label for="f-nombres">Nombres <b class=req>*</b></label><input id="f-nombres" name="nombres" type="text" required placeholder="Primero y segundo" autocomplete="off"></div>
-      <div class="field" data-f="apellidos"><label for="f-apellidos">Apellidos <b class=req>*</b></label><input id="f-apellidos" name="apellidos" type="text" required placeholder="Primero y segundo" autocomplete="off"></div>
-      <div class="field" data-f="tipoDoc"><label for="f-tipoDoc">Tipo de documento <b class=req>*</b></label><select id="f-tipoDoc" name="tipoDoc" required data-opts="TIPOS_DOC"></select></div>
-      <div class="field" data-f="documento"><label for="f-documento">Número de documento <b class=req>*</b></label><input id="f-documento" name="documento" type="text" required inputmode="numeric" placeholder="Sin puntos" autocomplete="off"></div>
-      <div class="field" data-f="fechaNacimiento"><label for="f-fechaNacimiento">Fecha de nacimiento <b class=req>*</b></label><input id="f-fechaNacimiento" name="fechaNacimiento" type="date" required ></div>
-      <div class="field" data-f="genero"><label for="f-genero">Género <b class=req>*</b></label><select id="f-genero" name="genero" required ></select></div>
-      <div class="field full" data-f="lugarNacimiento"><label for="f-lugarNacimiento">Lugar de nacimiento</label><input id="f-lugarNacimiento" name="lugarNacimiento" type="text" placeholder="Ciudad y estado"></div>
+  <section class="step" data-title="Datos del atleta">
+    <h2>Datos del atleta</h2><p class="lead">Escríbelos como aparecen en su cédula o partida de nacimiento.</p><div class="who"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><div><b>Solo datos del niño, niña o joven que va a jugar</b><span>Los del papá, la mamá o el representante van en el paso 2.</span></div></div>
+    <div class="box" ><div class="photo-up"><label class="ph" id="photoBox" for="fotoIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></label><div><b>Foto del atleta</b><p>Tipo carnet, de frente y con fondo claro.</p><label for="fotoIn" class="btn btn-ghost btn-sm">Tomar o subir foto</label><input type="file" id="fotoIn" accept="image/*" class="hidden"></div></div><div class="form-grid">
+      <div class="field" data-f="nombres"><label for="f-nombres">Nombres del atleta <b class=req>*</b></label><input id="f-nombres" name="nombres" type="text" required placeholder="Primer y segundo nombre" autocomplete="off"></div>
+      <div class="field" data-f="apellidos"><label for="f-apellidos">Apellidos del atleta <b class=req>*</b></label><input id="f-apellidos" name="apellidos" type="text" required placeholder="Primer y segundo apellido" autocomplete="off"></div>
+      <div class="field" data-f="tipoDoc"><label for="f-tipoDoc">Documento del atleta <b class=req>*</b></label><select id="f-tipoDoc" name="tipoDoc" required data-opts="TIPOS_DOC"></select></div>
+      <div class="field" data-f="documento"><label for="f-documento">Número de documento del atleta <b class=req>*</b></label><input id="f-documento" name="documento" type="text" required inputmode="numeric" placeholder="Sin puntos" autocomplete="off"></div>
+      <div class="field" data-f="fechaNacimiento"><label for="f-fechaNacimiento">Fecha de nacimiento del atleta <b class=req>*</b></label><input id="f-fechaNacimiento" name="fechaNacimiento" type="date" required ></div>
+      <div class="field" data-f="genero"><label for="f-genero">Género del atleta <b class=req>*</b></label><select id="f-genero" name="genero" required ></select></div>
+      <div class="field full" data-f="lugarNacimiento"><label for="f-lugarNacimiento">Lugar de nacimiento del atleta</label><input id="f-lugarNacimiento" name="lugarNacimiento" type="text" placeholder="Ciudad y estado"></div>
     </div></div><div class="catbox hidden" id="catBox"><div class="n" id="catN"></div><div><b id="catT"></b><span id="catD"></span></div></div>
   </section>
-  <section class="step" data-title="La familia">
-    <h2>La familia</h2><p class="lead">Los datos de quienes responden por el atleta ante el club.</p>
-    <div class="box" ><h3>Padre</h3><p>Si no aplica, déjalo en blanco.</p><div class="form-grid">
-      <div class="field" data-f="padreNombre"><label for="f-padreNombre">Nombre y apellido</label><input id="f-padreNombre" name="padreNombre" type="text" autocomplete="off"></div>
-      <div class="field" data-f="padreCedula"><label for="f-padreCedula">Cédula</label><input id="f-padreCedula" name="padreCedula" type="text" inputmode="numeric" placeholder="Sin puntos"></div>
-      <div class="field" data-f="padreTelefono"><label for="f-padreTelefono">Teléfono</label><input id="f-padreTelefono" name="padreTelefono" type="tel" inputmode="tel" placeholder="0424 123 4567"></div>
+  <section class="step" data-title="Datos de la familia">
+    <h2>Datos de la familia</h2><p class="lead">Quienes responden por el atleta ante el club.</p><div class="who fam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><div><b>Ahora sí, los datos de los adultos</b><span>Papá, mamá y la persona que firma como representante.</span></div></div>
+    <div class="box" ><h3>Datos del padre</h3><p>Si no aplica, déjalo en blanco.</p><div class="form-grid">
+      <div class="field" data-f="padreNombre"><label for="f-padreNombre">Nombre y apellido del padre</label><input id="f-padreNombre" name="padreNombre" type="text" autocomplete="off"></div>
+      <div class="field" data-f="padreCedula"><label for="f-padreCedula">Cédula del padre</label><input id="f-padreCedula" name="padreCedula" type="text" inputmode="numeric" placeholder="Sin puntos"></div>
+      <div class="field" data-f="padreTelefono"><label for="f-padreTelefono">Teléfono del padre</label><input id="f-padreTelefono" name="padreTelefono" type="tel" inputmode="tel" placeholder="0424 123 4567"></div>
       <div class="field" data-f="padreObs"><label for="f-padreObs">Observaciones</label><input id="f-padreObs" name="padreObs" type="text" placeholder="Opcional"></div>
-    </div></div><div class="box" ><h3>Madre</h3><p>Si no aplica, déjalo en blanco.</p><div class="form-grid">
-      <div class="field" data-f="madreNombre"><label for="f-madreNombre">Nombre y apellido</label><input id="f-madreNombre" name="madreNombre" type="text" autocomplete="off"></div>
-      <div class="field" data-f="madreCedula"><label for="f-madreCedula">Cédula</label><input id="f-madreCedula" name="madreCedula" type="text" inputmode="numeric" placeholder="Sin puntos"></div>
-      <div class="field" data-f="madreTelefono"><label for="f-madreTelefono">Teléfono</label><input id="f-madreTelefono" name="madreTelefono" type="tel" inputmode="tel" placeholder="0424 123 4567"></div>
+    </div></div><div class="box" ><h3>Datos de la madre</h3><p>Si no aplica, déjalo en blanco.</p><div class="form-grid">
+      <div class="field" data-f="madreNombre"><label for="f-madreNombre">Nombre y apellido de la madre</label><input id="f-madreNombre" name="madreNombre" type="text" autocomplete="off"></div>
+      <div class="field" data-f="madreCedula"><label for="f-madreCedula">Cédula de la madre</label><input id="f-madreCedula" name="madreCedula" type="text" inputmode="numeric" placeholder="Sin puntos"></div>
+      <div class="field" data-f="madreTelefono"><label for="f-madreTelefono">Teléfono de la madre</label><input id="f-madreTelefono" name="madreTelefono" type="tel" inputmode="tel" placeholder="0424 123 4567"></div>
       <div class="field" data-f="madreObs"><label for="f-madreObs">Observaciones</label><input id="f-madreObs" name="madreObs" type="text" placeholder="Opcional"></div>
-    </div></div><div class="box"><h3>¿Quién firma como representante?</h3><p>Es la persona que recibe los avisos, la cuenta y el acceso a la app.</p><div class="cards c3" id="repCards"></div><div class="form-grid" style="margin-top:14px"><div class="field" data-f="repNombre"><label for="f-repNombre">Nombre y apellido <b class=req>*</b></label><input id="f-repNombre" name="repNombre" type="text" required ></div><div class="field" data-f="repCedula"><label for="f-repCedula">Cédula <b class=req>*</b></label><input id="f-repCedula" name="repCedula" type="text" required inputmode="numeric" placeholder="Sin puntos"></div><div class="field" data-f="repTelefono"><label for="f-repTelefono">WhatsApp <b class=req>*</b></label><input id="f-repTelefono" name="repTelefono" type="tel" required inputmode="tel" placeholder="0424 123 4567"></div><div class="field" data-f="repParentesco"><label for="f-repParentesco">Parentesco <b class=req>*</b></label><select id="f-repParentesco" name="repParentesco" required data-opts="PARENTESCO"></select></div><div class="field full" data-f="repEmail"><label for="f-repEmail">Correo electrónico <b class=req>*</b></label><input id="f-repEmail" name="repEmail" type="email" required autocomplete="email" placeholder="nombre@correo.com"><small>Será el usuario para entrar a la app del club.</small></div></div></div>
+    </div></div><div class="box"><h3>¿Quién firma como representante?</h3><p>Es la persona que recibe los avisos, la cuenta y el acceso a la app.</p><div class="cards c3" id="repCards"></div><div class="form-grid" style="margin-top:14px"><div class="field" data-f="repNombre"><label for="f-repNombre">Nombre y apellido del representante <b class=req>*</b></label><input id="f-repNombre" name="repNombre" type="text" required ></div><div class="field" data-f="repCedula"><label for="f-repCedula">Cédula del representante <b class=req>*</b></label><input id="f-repCedula" name="repCedula" type="text" required inputmode="numeric" placeholder="Sin puntos"></div><div class="field" data-f="repTelefono"><label for="f-repTelefono">WhatsApp del representante <b class=req>*</b></label><input id="f-repTelefono" name="repTelefono" type="tel" required inputmode="tel" placeholder="0424 123 4567"></div><div class="field" data-f="repParentesco"><label for="f-repParentesco">Parentesco con el atleta <b class=req>*</b></label><select id="f-repParentesco" name="repParentesco" required data-opts="PARENTESCO"></select></div><div class="field full" data-f="repEmail"><label for="f-repEmail">Correo electrónico <b class=req>*</b></label><input id="f-repEmail" name="repEmail" type="email" required autocomplete="email" placeholder="nombre@correo.com"><small>Será el usuario para entrar a la app del club.</small></div></div></div>
   </section>
   <section class="step" data-title="Vivienda y estudio">
-    <h2>Vivienda y estudio</h2><p class="lead">Dónde vive y dónde estudia el atleta.</p>
+    <h2>Vivienda y estudio</h2><p class="lead">Dónde vive y dónde estudia. Son datos <span data-atleta>del atleta</span>.</p>
     <div class="box" ><h3>Dirección</h3><div class="form-grid">
       <div class="field full" data-f="direccion"><label for="f-direccion">Dirección de habitación <b class=req>*</b></label><input id="f-direccion" name="direccion" type="text" required placeholder="Sector, avenida, calle, casa o apartamento"></div>
       <div class="field" data-f="municipio"><label for="f-municipio">Municipio <b class=req>*</b></label><select id="f-municipio" name="municipio" required data-opts="MUNICIPIOS"></select></div>
@@ -81,14 +81,14 @@
     </div></div><div class="box" ><h3>Otras actividades</h3><p>Deportes, cursos o tareas dirigidas. Nos ayuda a no cruzar horarios.</p><div id="acts"></div><button type="button" class="btn btn-ghost btn-sm" id="addAct">Agregar actividad</button></div>
   </section>
   <section class="step" data-title="Perfil deportivo">
-    <h2>Perfil deportivo</h2><p class="lead">Para ubicarlo en su grupo y preparar la dotación.</p>
+    <h2>Perfil deportivo</h2><p class="lead">Datos <span data-atleta>del atleta</span>, para ubicarlo en su grupo y preparar la dotación.</p>
     <div class="box" ><h3>¿En qué grupo está?</h3><p>Si es nuevo, elige “Es nuevo”. El club confirma el grupo.</p><div class="cards" id="nivelCards"></div></div><div class="box" id="compBox"><h3>¿En qué compite?</h3><p>Puedes marcar varias. Evolución es para nacidos entre 2011 y 2016.</p><div class="chips" id="compChips"></div></div><div class="box" ><h3>Juego</h3><div class="form-grid">
       <div class="field" data-f="posicion"><label for="f-posicion">Posición principal</label><select id="f-posicion" name="posicion" data-opts="POSICIONES"></select></div>
       <div class="field" data-f="posicion2"><label for="f-posicion2">Posición alternativa</label><select id="f-posicion2" name="posicion2" data-opts="POSICIONES"></select></div>
       <div class="field" data-f="pieHabil"><label for="f-pieHabil">Pierna hábil</label><select id="f-pieHabil" name="pieHabil" ></select></div>
       <div class="field" data-f="entrenador"><label for="f-entrenador">Entrenador(a) actual</label><input id="f-entrenador" name="entrenador" type="text" placeholder="Si ya entrena en el club"></div>
       <div class="field full" data-f="clubAnterior"><label for="f-clubAnterior">Club o escuela anterior</label><input id="f-clubAnterior" name="clubAnterior" type="text" placeholder="Opcional"></div>
-    </div></div><div class="box" ><h3>Medidas y uniforme</h3><div class="form-grid">
+    </div></div><div class="box" ><h3>Medidas y uniforme <span data-atleta>del atleta</span></h3><div class="form-grid">
       <div class="field" data-f="talla"><label for="f-talla">Talla de uniforme <b class=req>*</b></label><select id="f-talla" name="talla" required data-opts="TALLAS"></select></div>
       <div class="field" data-f="calzado"><label for="f-calzado">Calzado</label><input id="f-calzado" name="calzado" type="text" inputmode="decimal" placeholder="Ej: 36"></div>
       <div class="field" data-f="estatura"><label for="f-estatura">Estatura (cm)</label><input id="f-estatura" name="estatura" type="number" min="80" max="220" inputmode="numeric" placeholder="Ej: 148"></div>
@@ -98,21 +98,21 @@
   </section>
   <section class="step" data-title="Salud y emergencia">
     <h2>Salud y emergencia</h2><p class="lead">Es confidencial. Solo la usa el club para cuidar al atleta en la cancha.</p>
-    <div class="box" ><h3>Salud</h3><div class="form-grid">
+    <div class="box" ><h3>Salud <span data-atleta>del atleta</span></h3><div class="form-grid">
       <div class="field" data-f="sangre"><label for="f-sangre">Grupo sanguíneo <b class=req>*</b></label><select id="f-sangre" name="sangre" required data-opts="SANGRE"></select></div>
       <div class="field" data-f="seguro"><label for="f-seguro">Seguro médico</label><input id="f-seguro" name="seguro" type="text" placeholder="Opcional"></div>
       <div class="field full" data-f="enfermedad"><label for="f-enfermedad">¿Padece alguna enfermedad? <b class=req>*</b></label><input id="f-enfermedad" name="enfermedad" type="text" required placeholder="Asma, cardiopatía, epilepsia… o “Ninguna”"></div>
       <div class="field full" data-f="medicamento"><label for="f-medicamento">¿Toma algún medicamento? <b class=req>*</b></label><input id="f-medicamento" name="medicamento" type="text" required placeholder="Cuál y cada cuánto, o “Ninguno”"></div>
       <div class="field full" data-f="alergias"><label for="f-alergias">Alergias</label><input id="f-alergias" name="alergias" type="text" placeholder="Medicinas, alimentos, picaduras… o “Ninguna”"></div>
     </div></div><div class="box" ><h3>¿A quién llamamos en una emergencia?</h3><p>Alguien distinto del representante, si es posible.</p><div class="form-grid">
-      <div class="field" data-f="emergenciaNombre"><label for="f-emergenciaNombre">Nombre y apellido <b class=req>*</b></label><input id="f-emergenciaNombre" name="emergenciaNombre" type="text" required ></div>
-      <div class="field" data-f="emergenciaTelefono"><label for="f-emergenciaTelefono">Teléfono <b class=req>*</b></label><input id="f-emergenciaTelefono" name="emergenciaTelefono" type="tel" required inputmode="tel" placeholder="0424 123 4567"></div>
-      <div class="field" data-f="emergenciaParentesco"><label for="f-emergenciaParentesco">Parentesco <b class=req>*</b></label><select id="f-emergenciaParentesco" name="emergenciaParentesco" required data-opts="PARENTESCO"></select></div>
+      <div class="field" data-f="emergenciaNombre"><label for="f-emergenciaNombre">Nombre y apellido del contacto <b class=req>*</b></label><input id="f-emergenciaNombre" name="emergenciaNombre" type="text" required ></div>
+      <div class="field" data-f="emergenciaTelefono"><label for="f-emergenciaTelefono">Teléfono del contacto <b class=req>*</b></label><input id="f-emergenciaTelefono" name="emergenciaTelefono" type="tel" required inputmode="tel" placeholder="0424 123 4567"></div>
+      <div class="field" data-f="emergenciaParentesco"><label for="f-emergenciaParentesco">Parentesco con el atleta <b class=req>*</b></label><select id="f-emergenciaParentesco" name="emergenciaParentesco" required data-opts="PARENTESCO"></select></div>
     </div></div><div class="box" ><h3>Otra persona autorizada para retirarlo</h3><p>Opcional.</p><div class="form-grid">
-      <div class="field" data-f="autNombre"><label for="f-autNombre">Nombre y apellido</label><input id="f-autNombre" name="autNombre" type="text" ></div>
-      <div class="field" data-f="autCedula"><label for="f-autCedula">Cédula</label><input id="f-autCedula" name="autCedula" type="text" inputmode="numeric" placeholder="Sin puntos"></div>
-      <div class="field" data-f="autTelefono"><label for="f-autTelefono">Teléfono</label><input id="f-autTelefono" name="autTelefono" type="tel" inputmode="tel" placeholder="0424 123 4567"></div>
-      <div class="field" data-f="autParentesco"><label for="f-autParentesco">Parentesco</label><select id="f-autParentesco" name="autParentesco" data-opts="PARENTESCO"></select></div>
+      <div class="field" data-f="autNombre"><label for="f-autNombre">Nombre y apellido del autorizado</label><input id="f-autNombre" name="autNombre" type="text" ></div>
+      <div class="field" data-f="autCedula"><label for="f-autCedula">Cédula del autorizado</label><input id="f-autCedula" name="autCedula" type="text" inputmode="numeric" placeholder="Sin puntos"></div>
+      <div class="field" data-f="autTelefono"><label for="f-autTelefono">Teléfono del autorizado</label><input id="f-autTelefono" name="autTelefono" type="tel" inputmode="tel" placeholder="0424 123 4567"></div>
+      <div class="field" data-f="autParentesco"><label for="f-autParentesco">Parentesco con el atleta</label><select id="f-autParentesco" name="autParentesco" data-opts="PARENTESCO"></select></div>
     </div></div>
   </section>
   <section class="step" data-title="Pago de inscripción">

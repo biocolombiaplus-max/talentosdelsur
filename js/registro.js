@@ -189,6 +189,7 @@
     $('#stepTitle').textContent = steps[cur].dataset.title; $('#stepCount').textContent = 'Paso ' + (cur + 1) + ' de ' + steps.length;
     $('#nextBtn').textContent = fin ? 'Firmar y enviar' : 'Siguiente'; $('#prevBtn').textContent = cur ? 'Atrás' : 'Salir';
     if (fin) { resumen(); requestAnimationFrame(() => { s1.size(); s2.size(); }); }
+    const nom = F('nombres').value.trim().split(' ')[0]; $$('[data-atleta]').forEach(e => { e.textContent = nom ? 'de ' + U.title(nom) : 'del atleta'; });
     if (scroll !== false) window.scrollTo(0, 0);
     saveDraft();
   }
