@@ -124,6 +124,7 @@
     TALLAS: ['4', '6', '8', '10', '12', '14', '16', 'S', 'M', 'L', 'XL', 'XXL'],
     PAGO: ['Efectivo', 'Zelle', 'Pago móvil', 'Punto de venta'],
     PAGO_BS: ['Pago móvil', 'Punto de venta'],
+    CANAL: ['Llamada', 'WhatsApp', 'Llamada y WhatsApp'],
     PARENTESCO: ['Madre', 'Padre', 'Abuelo(a)', 'Tío(a)', 'Hermano(a)', 'Tutor legal', 'Otro'],
     DIAS: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
     CARGOS: [['deuda', 'Deuda anterior'], ['inscripcion', 'Inscripción'], ['mensualidad', 'Mensualidad'], ['torneo', 'Torneo'], ['uniforme', 'Uniforme / dotación'], ['otro', 'Otro']],

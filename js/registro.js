@@ -20,7 +20,7 @@
   const form = $('#form'), steps = $$('.step', form), F = n => form.elements[n];
   let cur = 0, foto = '', comp = '', saved = null, adj = null, pdfBlob = null, rep = '';
 
-  const TELS = ['repTelefono', 'emergenciaTelefono', 'padreTelefono', 'madreTelefono', 'autTelefono', 'telefono'];
+  const TELS = ['repTelefono', 'emergenciaTelefono', 'padreTelefono', 'madreTelefono', 'autTelefono', 'telefono', 'seguroTelefono'];
   TELS.forEach(n => UI.telWrap(F(n)));
 
   /* ── Listas ── */
@@ -35,6 +35,7 @@
   $('#compChips').innerHTML = CFG.TIPOS_TORNEO.filter(t => t.id !== 'amistoso').map(t => '<label class="chip-opt" data-comp="' + t.id + '"><input type="checkbox" name="competencias" value="' + t.id + '"><span>' + esc(t.nombre) + '</span></label>').join('');
   $('#repCards').innerHTML = card('quienFirma', 'madre', 'La madre', 'Copia sus datos') + card('quienFirma', 'padre', 'El padre', 'Copia sus datos') + card('quienFirma', 'otro', 'Otra persona', 'Tutor o familiar');
   $('#waCards').innerHTML = card('atletaWa', 'no', 'No tiene', 'Todo llega al representante') + card('atletaWa', 'si', 'Sí, agregar su número', 'Con permiso del representante'); $('input[name=atletaWa][value=no]').checked = true;
+  $('#segCards').innerHTML = card('tieneSeguro', 'si', 'Sí tiene', 'Agregar los datos') + card('tieneSeguro', 'no', 'No tiene', 'Se llama a la familia');
   $('#segs').innerHTML = steps.map((s, i) => '<button type="button" aria-label="Paso ' + (i + 1) + ': ' + esc(s.dataset.title) + '"></button>').join('');
 
   /* ── Normas y cláusulas ── */
@@ -112,8 +113,9 @@
     const si = radio('atletaWa') === 'si', ad = adulto(); $('#waSi').classList.toggle('hidden', !si); setReq('telefono', si); $('#waAut').classList.toggle('hidden', ad);
     $('#waTxt').textContent = ad ? 'Es opcional.' : 'Como es menor de edad, solo lo puede agregar su representante. Es opcional.';
   };
+  const applySeg = () => { const si = radio('tieneSeguro') === 'si', t = !!F('seguroTelefono').value.trim(); $('#segSi').classList.toggle('hidden', !si); setReq('seguro', si); setReq('seguroCanal', si && t); $('#segFalta').classList.toggle('hidden', t || !F('seguro').value.trim()); if (radio('tieneSeguro')) $('#segCards').classList.remove('invalid'); };
   const applyPago = () => { const si = radio('yaPago') === 'si'; $('#pagoBox').classList.toggle('hidden', !si); ['pagoMetodo', 'pagoMonto', 'pagoFecha'].forEach(n => setReq(n, si)); };
-  const applyAll = () => { applyDoc(); applyCat(); applyLugar(); applyParr(); applyPago(); applyWa(); paintClauses(); };
+  const applyAll = () => { applyDoc(); applyCat(); applyLugar(); applyParr(); applyPago(); applyWa(); applySeg(); paintClauses(); };
 
   /* ── Otras actividades ── */
   const acts = $('#acts');
@@ -165,7 +167,7 @@
   /* ── Datos ── */
   function collect() {
     const o = UI.readForm(form);
-    ['nivel', 'quienFirma', 'yaPago', 'atletaWa'].forEach(n => { o[n] = radio(n); });
+    ['nivel', 'quienFirma', 'yaPago', 'atletaWa', 'tieneSeguro'].forEach(n => { o[n] = radio(n); });
     o.competencias = $$('input[name=competencias]:checked', form).map(i => i.value);
     o.actividades = $$('.act-row', acts).map(r => Object.fromEntries($$('[data-a]', r).map(i => [i.dataset.a, i.value.trim()]))).filter(a => a.detalle);
     return o;
@@ -178,6 +180,7 @@
       else if (Array.isArray(v)) els.forEach(e => { e.checked = v.includes(e.value); });
       else if (els[0].type === 'checkbox') els[0].checked = !!v; else if (TELS.includes(k)) UI.telSet(els[0], v); else els[0].value = v;
     });
+    if (o.seguro && !o.tieneSeguro) $('input[name=tieneSeguro][value=si]').checked = true;
     if (o.telefono && !o.atletaWa) $('input[name=atletaWa][value=si]').checked = true;
     rep = o.quienFirma || ''; applyLugar(o); applyParr(o);
   }
@@ -185,7 +188,7 @@
   const saveDraft = U.debounce(saveNow, 400);
   form.addEventListener('input', e => { const f = e.target.closest('.field'); if (f) clearErr(f); saveDraft(); });
   form.addEventListener('change', e => {
-    const n = e.target.name; if (n === 'tipoDoc') applyDoc(); if (n === 'fechaNacimiento') { applyCat(); applyWa(); } if (n === 'atletaWa') applyWa(); if (n === 'municipio') { F('parroquiaOtra').value = ''; applyParr(); } if (n === 'parroquia') applyParr(); if (n === 'nacPais') { F('nacEstado').value = F('nacCiudad').value = F('nacCiudadOtra').value = ''; } if (n === 'nacEstado') { F('nacCiudad').value = F('nacCiudadOtra').value = ''; } if (/^nac(Pais|Estado|Ciudad)$/.test(n)) { applyLugar(); ['nacEstado', 'nacCiudad', 'nacCiudadOtra'].forEach(k => clearErr($('[data-f=' + k + ']'))); } if (n === 'yaPago') applyPago(); if (n === 'quienFirma') applyRep(true);
+    const n = e.target.name; if (n === 'tipoDoc') applyDoc(); if (n === 'fechaNacimiento') { applyCat(); applyWa(); } if (n === 'atletaWa') applyWa(); if (/^(tieneSeguro|seguro|seguroTelefono)$/.test(n)) applySeg(); if (n === 'municipio') { F('parroquiaOtra').value = ''; applyParr(); } if (n === 'parroquia') applyParr(); if (n === 'nacPais') { F('nacEstado').value = F('nacCiudad').value = F('nacCiudadOtra').value = ''; } if (n === 'nacEstado') { F('nacCiudad').value = F('nacCiudadOtra').value = ''; } if (/^nac(Pais|Estado|Ciudad)$/.test(n)) { applyLugar(); ['nacEstado', 'nacCiudad', 'nacCiudadOtra'].forEach(k => clearErr($('[data-f=' + k + ']'))); } if (n === 'yaPago') applyPago(); if (n === 'quienFirma') applyRep(true);
     paintClauses(); saveDraft();
   });
   form.addEventListener('submit', e => e.preventDefault());
@@ -194,19 +197,20 @@
   function clearErr(f) { f.classList.remove('invalid'); const m = $('.err-msg', f); if (m) m.remove(); }
   function err(n, msg) { const f = $('[data-f=' + n + ']'); clearErr(f); f.classList.add('invalid'); f.insertAdjacentHTML('beforeend', '<small class="err-msg">' + esc(msg) + '</small>'); return F(n); }
   function valid() {
-    applyFam();
+    applyFam(); applySeg();
     const s = steps[cur], bad = [];
     $$('.field', s).forEach(f => { clearErr(f); const i = $('[required]', f); if (i && !i.value.trim() && !f.closest('.hidden')) bad.push(err(f.dataset.f, 'Falta este dato')); });
     const v = n => F(n).value.trim(), has = n => s.contains(F(n)) && v(n);
     if (has('documento') && F('tipoDoc').value !== 'P' && U.onlyDigits(v('documento')).length < 5) bad.push(err('documento', 'Revisa el número: tiene muy pocos dígitos'));
     if (has('fechaNacimiento')) { const a = U.age(v('fechaNacimiento')); if (a < 0 || a > 70) bad.push(err('fechaNacimiento', 'Revisa la fecha')); else if (!C.catPorNacimiento(v('fechaNacimiento'))) bad.push(err('fechaNacimiento', 'La escuela recibe atletas desde los ' + CFG.EDAD_MIN + ' años')); }
     const waOn = radio('atletaWa') === 'si';
-    TELS.forEach(n => { if (n === 'telefono' && !waOn) return; const m = has(n) && UI.telError(F(n), n === 'repTelefono' || n === 'telefono'); if (m) bad.push(err(n, m)); });
+    TELS.forEach(n => { if ((n === 'telefono' && !waOn) || (n === 'seguroTelefono' && radio('tieneSeguro') !== 'si')) return; const m = has(n) && UI.telError(F(n), n === 'repTelefono' || n === 'telefono'); if (m) bad.push(err(n, m)); });
     if (waOn && !adulto() && has('telefono') && !UI.telError(F('telefono'), true) && ['repTelefono', 'padreTelefono', 'madreTelefono'].some(n => v(n) && UI.telGet(F(n)) === UI.telGet(F('telefono')))) bad.push(err('telefono', 'Es el mismo número de un adulto. Escribe el del atleta o elige “No tiene”'));
     ['padreEmail', 'madreEmail', 'repEmail'].forEach(n => { if (has(n) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v(n))) bad.push(err(n, 'Revisa el correo')); });
     ['padreNacimiento', 'madreNacimiento', 'repNacimiento'].forEach(n => { if (!has(n)) return; const a = U.age(v(n)); if (a < 14 || a > 105) bad.push(err(n, 'Revisa la fecha: es la del adulto, no la del atleta')); });
     if (bad.length) { bad[0].focus({ preventScroll: true }); bad[0].closest('.field').scrollIntoView({ block: 'center', behavior: 'smooth' }); return false; }
     if (s.contains($('#waAut')) && waOn && !adulto() && !F('telefonoAutorizado').checked) { $('#waAut').classList.add('invalid'); $('#waAut').scrollIntoView({ block: 'center', behavior: 'smooth' }); UI.toast('Falta la autorización del representante para usar el número del atleta', 'warn', 5000); return false; }
+    if (s.contains($('#segCards')) && !radio('tieneSeguro')) { $('#segCards').classList.add('invalid'); $('#segBox').scrollIntoView({ block: 'center', behavior: 'smooth' }); UI.toast('Dinos si tiene seguro médico', 'warn'); return false; }
     if (s.contains($('#nivelCards')) && !radio('nivel')) { UI.toast('Elige en qué grupo está el atleta', 'warn'); $('#nivelCards').scrollIntoView({ block: 'center', behavior: 'smooth' }); return false; }
     if (cur === steps.length - 1) {
       const miss = $$('#clauses input[data-req]').filter(i => !i.checked);
@@ -219,7 +223,7 @@
   /* ── Navegación ── */
   function resumen() {
     const d = collect(), doc = d.tipoDoc === 'SC' ? 'Aún no tiene cédula' : d.tipoDoc + '-' + d.documento;
-    const r = [['Atleta', d.nombres + ' ' + d.apellidos], ['Documento', doc], ['Nacimiento', U.fdate(d.fechaNacimiento)], ['Lugar de nacimiento', lugarTexto(d)], ['Categoría', C.catLabel(C.catPorNacimiento(d.fechaNacimiento))], ['Representante', d.repNombre || 'El mismo atleta'], ['WhatsApp del representante', d.repTelefono], ['WhatsApp del atleta', d.atletaWa === 'si' ? d.telefono + (adulto() ? '' : ' (autorizado)') : 'No tiene'], ['Talla y calzado', [d.talla, d.calzado].filter(Boolean).join(' / ')], ['Emergencia', d.emergenciaNombre + ', ' + d.emergenciaTelefono], ['Enfermedad', d.enfermedad], ['Pago de inscripción', d.yaPago === 'si' ? 'Reportado: ' + d.pagoMonto + ' por ' + d.pagoMetodo : 'Pendiente']];
+    const r = [['Atleta', d.nombres + ' ' + d.apellidos], ['Documento', doc], ['Nacimiento', U.fdate(d.fechaNacimiento)], ['Lugar de nacimiento', lugarTexto(d)], ['Categoría', C.catLabel(C.catPorNacimiento(d.fechaNacimiento))], ['Representante', d.repNombre || 'El mismo atleta'], ['WhatsApp del representante', d.repTelefono], ['WhatsApp del atleta', d.atletaWa === 'si' ? d.telefono + (adulto() ? '' : ' (autorizado)') : 'No tiene'], ['Talla y calzado', [d.talla, d.calzado].filter(Boolean).join(' / ')], ['Emergencia', d.emergenciaNombre + ', ' + d.emergenciaTelefono], ['Seguro médico', d.tieneSeguro === 'si' ? [d.seguro, U.telVer(d.seguroTelefono)].filter(Boolean).join(', ') : 'No tiene'], ['Enfermedad', d.enfermedad], ['Pago de inscripción', d.yaPago === 'si' ? 'Reportado: ' + d.pagoMonto + ' por ' + d.pagoMetodo : 'Pendiente']];
     $('#sum').innerHTML = r.map(x => '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1] || '—') + '</dd></div>').join('');
   }
   function show(i, scroll) {
@@ -229,7 +233,7 @@
     $('#stepTitle').textContent = steps[cur].dataset.title; $('#stepCount').textContent = 'Paso ' + (cur + 1) + ' de ' + steps.length;
     $('#nextBtn').textContent = fin ? 'Firmar y enviar' : 'Siguiente'; $('#prevBtn').textContent = cur ? 'Atrás' : 'Salir';
     if (fin) { resumen(); requestAnimationFrame(() => { s1.size(); s2.size(); }); }
-    const nom = F('nombres').value.trim().split(' ')[0]; $$('[data-atleta]').forEach(e => { e.textContent = nom ? 'de ' + U.title(nom) : 'del atleta'; });
+    const nom = F('nombres').value.trim().split(' ')[0]; $('[data-tiene]').textContent = nom ? U.title(nom) : 'El atleta'; $$('[data-atleta]').forEach(e => { e.textContent = nom ? 'de ' + U.title(nom) : 'del atleta'; });
     if (scroll !== false) window.scrollTo(0, 0);
     saveDraft();
   }
@@ -257,6 +261,7 @@
     d.lugarNacimiento = lugarTexto(d); if (!LG.ESTADOS[d.nacPais]) { d.nacEstado = ''; d.nacCiudad = OTRA; } if (d.nacCiudad === OTRA) d.nacCiudad = U.title(d.nacCiudadOtra).trim(); delete d.nacCiudadOtra;
     if (d.parroquia === OTRA || !LG.PARROQUIAS[d.municipio]) d.parroquia = U.title(d.parroquiaOtra).trim(); delete d.parroquiaOtra;
     ['repEmail', 'padreEmail', 'madreEmail'].forEach(n => { d[n] = d[n].toLowerCase(); });
+    if (d.tieneSeguro !== 'si') d.seguro = d.seguroPoliza = d.seguroTelefono = ''; if (!d.seguroTelefono) d.seguroCanal = '';
     if (d.atletaWa !== 'si' || (!adulto() && !d.telefonoAutorizado)) d.telefono = ''; // sin permiso no se guarda
     if (!d.telefono || adulto()) delete d.telefonoAutorizado; delete d.atletaWa; d.categoria = C.catPorNacimiento(d.fechaNacimiento);
     if (d.nivel === 'tercera') d.categoria = CFG.LIBRE.id;

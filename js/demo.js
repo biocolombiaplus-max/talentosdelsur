@@ -35,6 +35,7 @@ window.seedDemo = function (C, DB, AUTH) {
     const cat = r[4] === 'tercera' ? CFG.LIBRE.id : C.catPorNacimiento(r[2]);
     T.atletas[id] = {
       nombres: r[0], apellidos: r[1], tipoDoc: 'V', documento: doc, fechaNacimiento: i === 3 ? r[2].slice(0, 4) + U.today().slice(4) : r[2], lugarNacimiento: 'Maracaibo, Zulia', nacPais: 'Venezuela', nacEstado: 'Zulia', nacCiudad: 'Maracaibo', genero: /Sofía|Camila|Isabella|Valeria/.test(r[0]) ? 'Femenino' : 'Masculino', posicion: r[3] || null, pieHabil: i % 4 ? 'Derecha' : 'Izquierda',
+      tieneSeguro: i % 3 ? 'no' : 'si', seguro: i % 3 ? null : 'Seguros de Ejemplo', seguroPoliza: i % 3 ? null : 'EJ-' + (20400 + i), seguroTelefono: i % 3 ? null : i % 2 ? '+58 800 000 1234' : '+58 400 000 9001', seguroCanal: i % 3 ? null : i % 2 ? 'Llamada' : 'Llamada y WhatsApp',
       telefono: i === 3 ? '+58 400 000 3001' : null, telefonoAutorizado: i === 3 || null,
       talla: r[8], calzado: String(29 + i % 12), estatura: 110 + i * 3, peso: 22 + i * 2, dorsal: pend ? null : i + 2, nivel: r[4], categoria: cat, competencias: C.puedeEvolucion(r[2]) ? ['desarrollo', 'evolucion'] : ['desarrollo'], casaEstudio: 'Colegio de ejemplo', anioEstudio: '5.º grado',
       direccion: 'Calle de ejemplo N.º ' + (10 + i), municipio: i % 3 ? 'Maracaibo' : 'San Francisco', parroquia: i % 3 ? 'Coquivacoa' : 'San Francisco', enfermedad: i === 5 ? 'Asma leve' : 'Ninguna', medicamento: i === 5 ? 'Salbutamol si hay crisis' : null, sangre: i % 2 ? 'O+' : 'A+',

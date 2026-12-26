@@ -109,11 +109,18 @@
     <h2>Salud y emergencia</h2><p class="lead">Es confidencial. Solo la usa el club para cuidar al atleta en la cancha.</p>
     <div class="box" ><h3>Salud <span data-atleta>del atleta</span></h3><div class="form-grid">
       <div class="field" data-f="sangre"><label for="f-sangre">Grupo sanguíneo <b class=req>*</b></label><select id="f-sangre" name="sangre" required data-opts="SANGRE"></select></div>
-      <div class="field" data-f="seguro"><label for="f-seguro">Seguro médico</label><input id="f-seguro" name="seguro" type="text" placeholder="Opcional"></div>
       <div class="field full" data-f="enfermedad"><label for="f-enfermedad">¿Padece alguna enfermedad? <b class=req>*</b></label><input id="f-enfermedad" name="enfermedad" type="text" required placeholder="Asma, cardiopatía, epilepsia… o “Ninguna”"></div>
       <div class="field full" data-f="medicamento"><label for="f-medicamento">¿Toma algún medicamento? <b class=req>*</b></label><input id="f-medicamento" name="medicamento" type="text" required placeholder="Cuál y cada cuánto, o “Ninguno”"></div>
       <div class="field full" data-f="alergias"><label for="f-alergias">Alergias</label><input id="f-alergias" name="alergias" type="text" placeholder="Medicinas, alimentos, picaduras… o “Ninguna”"></div>
-    </div></div><div class="box" ><h3>¿A quién llamamos en una emergencia?</h3><p>Alguien distinto del representante, si es posible.</p><div class="form-grid">
+    </div></div><div class="box" id="segBox"><h3>¿<span data-tiene>El atleta</span> tiene seguro médico?</h3>
+      <div class="who urgente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v7M8.5 11.5h7"/></svg><div><b>¿Por qué es tan importante?</b><span>Si se lesiona, el entrenador abre su perfil, toca “Urgencia” y llama de una vez al seguro. Con el teléfono y la póliza a la mano, la atención llega más rápido.</span></div></div>
+      <div class="cards" id="segCards"></div>
+      <div id="segSi" class="hidden" style="margin-top:14px"><div class="form-grid">
+        <div class="field" data-f="seguro"><label for="f-seguro">¿Cuál seguro?</label><input id="f-seguro" name="seguro" type="text" placeholder="Nombre de la aseguradora" autocomplete="off"></div>
+        <div class="field" data-f="seguroPoliza"><label for="f-seguroPoliza">Número de póliza o carnet</label><input id="f-seguroPoliza" name="seguroPoliza" type="text" placeholder="Opcional" autocomplete="off"></div>
+        <div class="field" data-f="seguroTelefono"><label for="f-seguroTelefono">Teléfono de emergencias del seguro</label><input id="f-seguroTelefono" name="seguroTelefono" type="tel" inputmode="tel"><small>Celular, fijo o línea 0800. Está en el carnet o en la póliza.</small></div>
+        <div class="field" data-f="seguroCanal"><label for="f-seguroCanal">¿Cómo atienden en ese número?</label><select id="f-seguroCanal" name="seguroCanal" data-opts="CANAL"></select></div>
+      </div><p class="hidden seg-falta" id="segFalta">Sin el teléfono del seguro, el botón de urgencia no podrá llamarlos. Si no lo tienes ahora, pídelo y envíaselo al club.</p></div></div><div class="box" ><h3>¿A quién llamamos en una emergencia?</h3><p>Alguien distinto del representante, si es posible.</p><div class="form-grid">
       <div class="field" data-f="emergenciaNombre"><label for="f-emergenciaNombre">Nombre y apellido del contacto <b class=req>*</b></label><input id="f-emergenciaNombre" name="emergenciaNombre" type="text" required ></div>
       <div class="field" data-f="emergenciaTelefono"><label for="f-emergenciaTelefono">Teléfono del contacto <b class=req>*</b></label><input id="f-emergenciaTelefono" name="emergenciaTelefono" type="tel" required inputmode="tel" placeholder="0424 123 4567"></div>
       <div class="field" data-f="emergenciaParentesco"><label for="f-emergenciaParentesco">Parentesco con el atleta <b class=req>*</b></label><select id="f-emergenciaParentesco" name="emergenciaParentesco" required data-opts="PARENTESCO"></select></div>

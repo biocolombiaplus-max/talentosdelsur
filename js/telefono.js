@@ -57,12 +57,15 @@
       const { p, d } = leer(el.value, pais(el)); if (!d) return el.value.trim() ? 'Escribe el número' : '';
       if (!p.len) return d.length < 8 || d.length > 15 ? 'Escribe el número completo, con el código del país' : '';
       if (!p.len.includes(d.length)) return (d.length < p.len[0] ? 'Faltan dígitos' : 'Sobran dígitos') + ': son ' + p.len.join(' u ').replace(/ u (?=9|10)/g, ' o ') + ' después del +' + p.cc;
+      if (p.iso === 'VE' && el.name === 'seguroTelefono' && /^[58]00/.test(d)) return ''; // líneas 0800 y 0500
       if (p.iso === 'VE' && !/^[24]/.test(d)) return 'Revisa el número: en Venezuela empieza por 4 (celular) o 2 (fijo)';
       if (wa && ((p.iso === 'VE' && d[0] !== '4') || (p.iso === 'CO' && d[0] !== '3'))) return 'Escribe un celular con WhatsApp, no un teléfono fijo';
       return '';
     }
   });
   U.telFmt = v => texto(guardado(v));
+  /* Para mostrar: las líneas gratuitas se leen 0800 123 4567 */
+  U.telVer = v => { const x = guardado(v); return x.p.iso === 'VE' && /^[58]00/.test(x.d) ? '0' + grupos(x.d) : texto(x); };
 
   const es = e => e.target.matches && e.target.matches('.tel input');
   document.addEventListener('input', e => { // el 0 desaparece apenas se escribe

@@ -43,3 +43,9 @@ body.pro select{padding-right:36px;text-overflow:ellipsis}
 .cum-ban{display:flex;gap:14px;align-items:center;margin-top:16px;padding:14px 18px;border-radius:16px;background:#fae61a;color:#17120d;text-decoration:none}.cum-ban svg{flex:none}.cum-ban b{display:block;font-size:17px;line-height:1.25}.cum-ban span span{font-size:14.5px}.cum-ban em{font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:560px){.cum{flex-wrap:wrap}.cum .avatar{display:none}.cum .grow{flex:1 1 60%}.cum.hoy .cum-b{width:100%}.cum.hoy .cum-b .btn{width:100%;justify-content:center}.cum-ok{flex-direction:row;justify-content:space-between}}
 .cum.hoy+.cum.hoy{margin-top:8px}
+/* Urgencia */
+.btn-urg,body.pro .btn-urg{background:#d90b1c;color:#fff;border-color:#d90b1c}.btn-urg:hover{background:#b80917}
+.urg{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}.urg b{display:block;font-size:17px}.urg span{color:var(--muted);font-size:14.5px}.urg-b{display:flex;gap:8px;flex:none}.urg-b .btn{min-height:48px}
+.urg-med{background:#fff1f1;border-radius:14px;padding:14px 16px;margin-bottom:6px}.urg-med dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}.urg-med dt{font-size:13px;color:#6b5f52}.urg-med dd{margin:0;font-weight:700;overflow-wrap:anywhere}.urg-med .al dd{color:#b80917}
+.urg-911{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;padding:14px;border-radius:14px;border:1.5px solid #d90b1c;color:#b80917;font-weight:700;text-decoration:none}
+@media(max-width:560px){.urg{flex-direction:column;align-items:stretch}.urg-b .btn{flex:1;justify-content:center}.urg-med dl{grid-template-columns:repeat(2,minmax(0,1fr))}}

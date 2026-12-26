@@ -100,3 +100,5 @@ footer.foot{text-align:center;color:var(--dim);font-size:13.5px;padding:10px 18p
 .who svg{flex:none;width:30px;height:30px;color:#fae61a}.who b{display:block;font-size:16.5px;line-height:1.25}.who span{display:block;color:#d9d1c2;font-size:14.5px;line-height:1.4;margin-top:3px}
 .who.fam{background:#0f7031}.who.fam span{color:#e2f2e7}
 select:disabled{opacity:.6}input::-webkit-date-and-time-value{text-align:left}
+.who.urgente{background:#fff1f1;color:#17120d;border:1.5px solid #f3b9bd}.who.urgente svg{color:#d90b1c}.who.urgente span{color:#4a4236}.cards.invalid .opt>div{border-color:#dc2626}
+.seg-falta{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff8d6;color:#4a3d00;font-size:14.5px;line-height:1.45}

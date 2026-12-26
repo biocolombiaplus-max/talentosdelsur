@@ -42,7 +42,7 @@
         const fit = cells.map(c => { if (!c[3] || !c[1]) return 9; const m = w * (c[2] || 1) / tot - 4, t = doc.getTextWidth(String(c[1])); return t > m ? Math.max(5.6, 9 * m / t - 0.05) : 9; }); // correos largos: letra más pequeña en vez de otra línea
         const ls = cells.map((c, i) => fit[i] < 9 ? [String(c[1])] : doc.splitTextToSize(c[1] == null || c[1] === '' ? ' ' : String(c[1]), w * (c[2] || 1) / tot - 4));
         const h = P.rh + (Math.max(...ls.map(l => l.length)) - 1) * 3.8; P.need(h); let x = M;
-        cells.forEach((c, i) => { const cw = w * (c[2] || 1) / tot; doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, P.y, cw, h); P.font(6.8, 0, GREY); doc.text(c[0], x + 2, P.y + 3); P.font(fit[i], 1); doc.text(ls[i], x + 2, P.y + P.rh - 1.5); x += cw; });
+        cells.forEach((c, i) => { const cw = w * (c[2] || 1) / tot; doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.rect(x, P.y, cw, h); P.font(6.8, 0, GREY); doc.text(c[0], x + 2, P.y + Math.min(3, P.rh - 4.6)); P.font(fit[i], 1); doc.text(ls[i], x + 2, P.y + P.rh - 1.25); x += cw; });
         P.y += h;
       },
       /* Párrafo con **negritas**, justificado a mano */
@@ -88,34 +88,35 @@
 
   const DOCS = {
     ficha(P, a, o) {
-      const d = P.doc, adj = o.adj || {}, M = P.M, CW = P.CW; P.rh = 7.3;
+      const d = P.doc, adj = o.adj || {}, M = P.M, CW = P.CW; P.rh = 7.1; P.fin = P.H - 19.5;
       P.head('Ficha técnica del jugador', 'Temporada ' + T + '. Registrada el ' + U.fdatetime(a.creado), ['Radicado', a.radicado || '—']);
       P.sec('Datos personales'); const y0 = P.y, w = CW - 34;
       P.row([['Nombres', a.nombres], ['Apellidos', a.apellidos]], w);
       P.row([['Cédula', docId(a), 1.2], ['Nacimiento', U.fdate(a.fechaNacimiento)], ['Edad', U.age(a.fechaNacimiento) + ' años', .7], ['Género', a.genero, .9]], w);
       P.row([['Dirección', a.direccion]], w); P.row([['Municipio', a.municipio], ['Parroquia', a.parroquia]], w);
       P.row([['Lugar de nacimiento', a.lugarNacimiento, 1.5], ['WhatsApp del representante', a.repTelefono], ['WhatsApp del atleta' + (a.telefonoAutorizado ? ' (autorizado)' : ''), a.telefono, 1.1]], w);
-      const h = Math.max(P.y - y0, 42); d.setDrawColor(...LINE); d.rect(M + w, y0, 34, h);
-      if (a.foto) try { d.addImage(a.foto, 'JPEG', M + w + 1.5, y0 + (h - 37.2) / 2, 31, 37.2); } catch (e) { } else { P.font(8, 0, GREY); d.text('Foto', M + w + 17, y0 + h / 2, { align: 'center' }); }
+      const h = Math.max(P.y - y0, 36.5); d.setDrawColor(...LINE); d.rect(M + w, y0, 34, h);
+      if (a.foto) try { d.addImage(a.foto, 'JPEG', M + w + 2.8, y0 + (h - 34) / 2, 28.4, 34); } catch (e) { } else { P.font(8, 0, GREY); d.text('Foto', M + w + 17, y0 + h / 2, { align: 'center' }); }
       P.y = y0 + h;
       P.row([['Posiciones de juego', [a.posicion, a.posicion2].filter(Boolean).join(' / '), 2], ['Pierna hábil', a.pieHabil], ['Talla uniforme', a.talla], ['Calzado', a.calzado, .8], ['Estatura', a.estatura ? a.estatura + ' cm' : '', .8], ['Peso', a.peso ? a.peso + ' kg' : '', .8]]);
       P.row([['¿Padece alguna enfermedad?', a.enfermedad || 'Ninguna', 1.4], ['¿Toma algún medicamento?', a.medicamento || 'Ninguno', 1.4], ['Alergias', a.alergias || 'Ninguna'], ['Sangre', a.sangre, .5]]);
-      P.row([['Casa de estudio', a.casaEstudio, 2], ['Año / semestre', a.anioEstudio]]); P.y += 1.7;
+      P.row([['Seguro médico', a.seguro || (a.tieneSeguro === 'no' ? 'No tiene' : ''), 1.4], ['Póliza', a.seguroPoliza], ['Teléfono de emergencias del seguro', a.seguroTelefono && U.telVer(a.seguroTelefono) + (a.seguroCanal ? ' (' + a.seguroCanal + ')' : ''), 1.7, 1]]);
+      P.row([['Casa de estudio', a.casaEstudio, 2], ['Año / semestre', a.anioEstudio]]); P.y += 1.2;
       P.sec('Categoría actual'); const niv = (CFG.NIVELES.find(n => n.id === a.nivel) || {}).nombre || 'Nuevo ingreso';
-      P.row([['Categoría', C.catLabel(a.categoria)], ['Grupo', niv], ['Compite en', (a.competencias || []).map(k => (CFG.TIPOS_TORNEO.find(t => t.id === k) || {}).nombre).filter(Boolean).join(', ')], ['Entrenador(a)', a.entrenador]]); P.y += 1.7;
+      P.row([['Categoría', C.catLabel(a.categoria)], ['Grupo', niv], ['Compite en', (a.competencias || []).map(k => (CFG.TIPOS_TORNEO.find(t => t.id === k) || {}).nombre).filter(Boolean).join(', ')], ['Entrenador(a)', a.entrenador]]); P.y += 1.2;
       P.sec('Otras actividades deportivas o académicas'); const ac = a.actividades && a.actividades.length ? a.actividades : [{}];
-      ac.forEach(x => P.row([['Detalle', x.detalle, 2], ['Días de la semana', x.dias, 1.4], ['Horas', x.horas]])); P.y += 1.7;
+      ac.forEach(x => P.row([['Detalle', x.detalle, 2], ['Días de la semana', x.dias, 1.4], ['Horas', x.horas]])); P.y += 1.2;
       P.sec('Datos familiares');
       P.row([['Padre', a.padreNombre, 1.7], ['Cédula', ci(a.padreCedula)], ['Teléfono', a.padreTelefono, 1.15], ['Nacimiento', a.padreNacimiento && U.fdate(a.padreNacimiento), .85], ['Correo', a.padreEmail, 1.8, 1]]);
       P.row([['Madre', a.madreNombre, 1.7], ['Cédula', ci(a.madreCedula)], ['Teléfono', a.madreTelefono, 1.15], ['Nacimiento', a.madreNacimiento && U.fdate(a.madreNacimiento), .85], ['Correo', a.madreEmail, 1.8, 1]]);
       P.row([['Otro representante autorizado', a.autNombre, 1.7], ['Cédula', ci(a.autCedula)], ['Teléfono', a.autTelefono], ['Parentesco', a.autParentesco, 1.2]]);
-      P.row([['En emergencia llamar a', a.emergenciaNombre, 1.7], ['Teléfono', a.emergenciaTelefono], ['Parentesco', a.emergenciaParentesco], ['Correo del representante', a.repEmail, 1.5, 1]]); P.y += 1.7;
+      P.row([['En emergencia llamar a', a.emergenciaNombre, 1.7], ['Teléfono', a.emergenciaTelefono], ['Parentesco', a.emergenciaParentesco], ['Correo del representante', a.repEmail, 1.5, 1]]); P.y += 1.2;
       P.sec('Datos económicos'); const pg = adj.pago, ab = o.cta ? C.estadoCuenta(o.cta).abonos.slice(-3) : [];
       if (ab.length) ab.forEach(x => P.row([['Pago', U.money(x.monto), .8], ['Detalle / medio de pago', [x.detalle, x.metodo].filter(Boolean).join(' / '), 2.2], ['Fecha', U.fdate(x.fecha)], ['Referencia', x.referencia]]));
       else P.row([['Pago de inscripción', pg ? pg.monto : 'Pendiente', 1], ['Medio de pago', pg ? pg.metodo + ' (reportado por la familia)' : '', 1.8], ['Fecha', pg ? U.fdate(pg.fecha) : ''], ['Referencia', pg ? pg.referencia : '']]);
-      P.y += 4; P.need(38); P.font(9, 1); d.text('Declaración de compromiso', M, P.y); P.y += 1.6; P.para(C.LEGAL.COMPROMISO, { size: 8.6, lh: 4 }); P.y += 1;
+      P.y += 3.6; P.need(36); P.font(9, 1); d.text('Declaración de compromiso', M, P.y); P.y += 1.6; P.para(C.LEGAL.COMPROMISO, { size: 8.6, lh: 4 }); P.y += 1;
       const ad = U.age(a.fechaNacimiento) >= 18;
-      P.firmas(ad ? [{ img: adj.firmaRep, nombre: U.fullName(a), rol: 'Atleta. ' + docId(a) }, { nombre: '', rol: 'Por el club' }] : [{ img: adj.firmaAtleta, nombre: U.fullName(a), rol: 'Alumno' }, { img: adj.firmaRep, nombre: a.repNombre, rol: 'Representante (' + (a.repParentesco || '').toLowerCase() + '). C.I. ' + ci(a.repCedula) }, { nombre: '', rol: 'Por el club' }], 14);
+      P.firmas(ad ? [{ img: adj.firmaRep, nombre: U.fullName(a), rol: 'Atleta. ' + docId(a) }, { nombre: '', rol: 'Por el club' }] : [{ img: adj.firmaAtleta, nombre: U.fullName(a), rol: 'Alumno' }, { img: adj.firmaRep, nombre: a.repNombre, rol: 'Representante (' + (a.repParentesco || '').toLowerCase() + '). C.I. ' + ci(a.repCedula) }, { nombre: '', rol: 'Por el club' }], 11);
       return a.codigo ? 'Verificación ' + a.codigo : '';
     },
     convenio(P, a, o, pct) {
