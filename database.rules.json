@@ -84,6 +84,10 @@
       ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
       ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))"
     },
+    "patrocinadores": {
+      ".read": "auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))"
+    },
     "torneos": {
       ".read": "auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true",
       ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo'))"

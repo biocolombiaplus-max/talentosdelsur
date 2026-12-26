@@ -90,3 +90,15 @@ window.seedDemo = function (C, DB, AUTH) {
   const limpia = o => { Object.keys(o).forEach(k => { if (o[k] == null) delete o[k]; else if (typeof o[k] === 'object' && !Array.isArray(o[k])) limpia(o[k]); }); return o; };
   DB._tree = limpia(T); DB._save(); AUTH._saveUsers(us);
 };
+/* Patrocinadores ficticios. También se agregan a los navegadores que ya tenían datos de prueba. */
+window.demoPatrocinadores = function (DB) {
+  'use strict';
+  const X = (n, nombre, nivel, sector, logo, colorMarca, titular, beneficio, condiciones) => ({ nombre, nivel, sector, logo: 'assets/aliados/' + logo + '.png', colorMarca, titular, beneficio, condiciones, descripcion: 'Marca de ejemplo para la prueba.', whatsapp: '+58 400 000 300' + n, direccion: 'Dirección de ejemplo, Maracaibo', activo: true, creado: Date.now() });
+  DB._write('patrocinadores', Object.assign({
+    pat1: X(1, 'HIDRA+ Sports Drink', 'principal', 'Deportes', 'hidra', '#1f6fe0', '2×1 en hidratación los fines de semana', 'Lleva dos bebidas y paga una, sábados y domingos.', 'un 2×1 por atleta cada día'),
+    pat2: X(2, 'KINETIC Fisioterapia', 'oro', 'Salud', 'kinetic', '#0f857a', '10% en consulta y terapia', 'Descuento en valoración y sesiones de fisioterapia deportiva.', 'con cita previa'),
+    pat3: X(3, 'La Parrilla del Once', 'plata', 'Comida', 'parrilla', '#b83b0b', 'Envío gratis los días de partido', 'Pide después del juego y te lo llevan sin costo.', 'pedidos del mismo día'),
+    pat4: X(4, 'ANDINA Seguros', 'aliado', 'Seguros', 'andina', '#2f4a7a', '15% en el seguro del carro', 'Descuento al contratar o renovar la póliza.', '') }, DB._read('patrocinadores') || {}));
+  DB._write('config/privado/patrocinios/pat1', { aporte: 300, contacto: 'Contacto de ejemplo', acuerdo: 'Logo en el uniforme' });
+  DB._write('config/publico/patroDemo', true); DB._save();
+};

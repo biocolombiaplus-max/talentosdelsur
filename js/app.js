@@ -47,7 +47,8 @@
   const NAV = [
     { g: 'Club' },
     { id: 'inicio', label: 'Inicio', icon: 'home', mod: 'inicio' },
-    { id: 'cuenta', label: 'Estado de cuenta', icon: 'wallet', mod: 'cuenta' },
+    { id: 'cuenta', label: 'Estado de cuenta', corto: 'Cuenta', icon: 'wallet', mod: 'cuenta' },
+    { id: 'patrocinadores', label: 'Patrocinadores', corto: 'Beneficios', icon: 'star', mod: 'patrocinadores', resalta: () => S.rol === 'representante', menu: () => S.rol !== 'representante', count: () => App.beneficiosNuevos() },
     { id: 'dashboard', label: 'Resumen', icon: 'home', mod: 'dashboard' },
     { id: 'atletas', label: 'Atletas', icon: 'users', mod: 'atletas', count: () => App.can('atletas', 'e') ? App.pendientes().length : 0 },
     { id: 'fichas', label: 'Revisar y firmar', icon: 'pen', mod: 'config', menu: true, count: () => App.porRevisar().length },
@@ -159,7 +160,7 @@
   function sub(key, path) { App.unsubs.push(C.db.on(path, v => { S.data[key] = v || {}; rerender(); })); }
 
   function startApp() {
-    ['partidos', 'entrenamientos', 'torneos'].forEach(k => sub(k, k));
+    ['partidos', 'entrenamientos', 'torneos', 'patrocinadores'].forEach(k => sub(k, k));
     sub('config', 'config/publico');
     if (S.rol === 'representante') {
       const ids = Object.keys(S.me.atletas || {}); S.atletaId = ids.includes(S.atletaId) ? S.atletaId : ids[0] || '';
@@ -186,11 +187,11 @@
       if (n.g) { pendingGroup = n.g; return; }
       if (pendingGroup) { html += '<div class="grp">' + pendingGroup + '</div>'; pendingGroup = null; }
       const c = n.count ? n.count() : 0;
-      html += '<a href="#/' + n.id + '" class="' + ((cur === n.id || (cur === 'atleta' && n.id === 'atletas')) ? 'on' : '') + '">' + ico(n.icon) + '<span>' + n.label + '</span>' + (c ? '<span class="cnt">' + c + '</span>' : '') + '</a>';
+      html += '<a href="#/' + n.id + '" class="' + ((cur === n.id || (cur === 'atleta' && n.id === 'atletas')) ? 'on' : '') + (n.resalta && n.resalta() ? ' resalta' : '') + '">' + ico(n.icon) + '<span>' + n.label + '</span>' + (c ? '<span class="cnt">' + c + '</span>' : '') + '</a>';
     });
     $('#nav').innerHTML = html;
-    const bn = items.filter(n => !n.g && !n.menu).slice(0, 4);
-    $('#bottomNav').innerHTML = bn.map(n => '<a href="#/' + n.id + '" class="' + ((cur === n.id || (cur === 'atleta' && n.id === 'atletas')) ? 'on' : '') + '">' + ico(n.icon) + '<span>' + n.label.split(' ')[0] + '</span></a>').join('') + '<a href="javascript:void 0" id="moreBtn">' + ico('menu') + '<span>Más</span></a>';
+    const bn = items.filter(n => !n.g && !(typeof n.menu === 'function' ? n.menu() : n.menu)).slice(0, 4);
+    $('#bottomNav').innerHTML = bn.map(n => '<a href="#/' + n.id + '" class="' + ((cur === n.id || (cur === 'atleta' && n.id === 'atletas')) ? 'on' : '') + (n.resalta && n.resalta() ? ' resalta' : '') + '">' + ico(n.icon) + (n.resalta && n.count() ? '<i class="bn-n">' + n.count() + '</i>' : '') + '<span>' + (n.corto || n.label.split(' ')[0]) + '</span></a>').join('') + '<a href="javascript:void 0" id="moreBtn">' + ico('menu') + '<span>Más</span></a>';
     $('#moreBtn').onclick = () => $('#menuBtn').click();
   }
 
@@ -210,7 +211,7 @@
     App.refresh = null;
     try { const r = v.render(el, parts.slice(1)); App.refresh = typeof r === 'function' ? r : () => { el.innerHTML = ''; const rr = v.render(el, parts.slice(1)); if (typeof rr === 'function') App.refresh = rr; }; }
     catch (e) { console.error(e); el.innerHTML = '<div class="empty">Ocurrió un error mostrando este módulo.</div>'; }
-    buildNav(); window.scrollTo(0, 0);
+    if (App.alNavegar) App.alNavegar(id); buildNav(); window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', () => { if (S.user && S.me) route(); });
 

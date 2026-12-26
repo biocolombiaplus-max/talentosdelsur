@@ -37,6 +37,9 @@ window.CLUB_CONFIG = {
   INDICATIVO: '58',
   MONEDA: { simbolo: '$', codigo: 'USD', local: 'Bs.' },
 
+  // ── Niveles de patrocinio, del más importante al menor ──
+  NIVELES_PATROCINIO: [{ id: 'principal', nombre: 'Patrocinador principal' }, { id: 'oro', nombre: 'Patrocinador oro' }, { id: 'plata', nombre: 'Patrocinador plata' }, { id: 'aliado', nombre: 'Aliado del club' }],
+
   // ── Grupos de la escuela (ficha técnica: categoría actual) ──
   NIVELES: [
     { id: 'formativa',  nombre: 'Formativa',  desc: 'Iniciación deportiva' },
