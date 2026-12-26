@@ -94,7 +94,7 @@
       P.row([['Nombres', a.nombres], ['Apellidos', a.apellidos]], w);
       P.row([['Cédula', docId(a), 1.2], ['Nacimiento', U.fdate(a.fechaNacimiento)], ['Edad', U.age(a.fechaNacimiento) + ' años', .7], ['Género', a.genero, .9]], w);
       P.row([['Dirección', a.direccion]], w); P.row([['Municipio', a.municipio], ['Parroquia', a.parroquia]], w);
-      P.row([['Lugar de nacimiento', a.lugarNacimiento], ['Teléfonos de contacto', [a.repTelefono, a.telefono].filter(Boolean).join(' / ')]], w);
+      P.row([['Lugar de nacimiento', a.lugarNacimiento, 1.5], ['WhatsApp del representante', a.repTelefono], ['WhatsApp del atleta' + (a.telefonoAutorizado ? ' (autorizado)' : ''), a.telefono, 1.1]], w);
       const h = Math.max(P.y - y0, 42); d.setDrawColor(...LINE); d.rect(M + w, y0, 34, h);
       if (a.foto) try { d.addImage(a.foto, 'JPEG', M + w + 1.5, y0 + (h - 37.2) / 2, 31, 37.2); } catch (e) { } else { P.font(8, 0, GREY); d.text('Foto', M + w + 17, y0 + h / 2, { align: 'center' }); }
       P.y = y0 + h;

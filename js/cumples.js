@@ -10,6 +10,9 @@
   const edita = () => App.can('atletas', 'e'), pila = n => String(n).split(' ')[0];
   const une = l => l.join(', ').replace(/, ([^,]*)$/, ' y $1');
 
+  /* El número del atleta solo se usa si es mayor de edad o si su representante lo autorizó */
+  App.telAtleta = a => a.telefono && (a.telefonoAutorizado || U.age(a.fechaNacimiento) >= 18) ? a.telefono : '';
+
   /* Próximos cumpleaños en orden. Los hermanos no repiten a sus padres. */
   App.cumples = dias => {
     const h = U.parseDate(U.today()), ya = {}, out = [], adm = edita();
@@ -21,7 +24,7 @@
       ya[k] = Object.assign(o, { faltan, dia: U.iso(d), anios: d.getFullYear() - n.getFullYear(), hijos: o.hijo ? [o.hijo] : [], listo: ((S.data.atletas[o.id] || {}).felicitado || {})[o.slot] === d.getFullYear() }); out.push(ya[k]);
     };
     const act = App.activos();
-    act.forEach(a => add({ key: 'c' + U.onlyDigits(a.documento), id: a.id, slot: 'atleta', nombre: U.fullName(a), atleta: a, tel: U.age(a.fechaNacimiento) >= 18 ? a.telefono || a.repTelefono : a.repTelefono, rol: App.catName(a.categoria) }, a.fechaNacimiento));
+    act.forEach(a => add({ key: 'c' + U.onlyDigits(a.documento), id: a.id, slot: 'atleta', nombre: U.fullName(a), atleta: a, tel: App.telAtleta(a) || a.repTelefono, propio: !!App.telAtleta(a), rol: App.catName(a.categoria) }, a.fechaNacimiento));
     if (adm) act.forEach(a => [['padre', 'Padre'], ['madre', 'Madre'], ['rep', a.repParentesco && a.repParentesco !== 'Otro' ? a.repParentesco : 'Representante']].forEach(([p, r]) => {
       const c = a[p + 'Cedula'];
       add({ key: c ? 'c' + U.onlyDigits(c) : '', id: a.id, slot: p, nombre: a[p + 'Nombre'], tel: a[p + 'Telefono'] || (c && c === a.repCedula ? a.repTelefono : ''), rol: r, hijo: U.fullName(a) }, a[p + 'Nacimiento']);
@@ -42,7 +45,7 @@
   App.cumpleRow = o => {
     const id = U.uid('c'); filas[id] = o; const d = U.parseDate(o.dia);
     const cuando = !o.faltan ? 'Hoy cumple ' + o.anios : (o.faltan === 1 ? 'Mañana cumple ' : o.faltan < 7 ? U.DIAS[d.getDay()] + ', cumple ' : 'Cumple ') + o.anios;
-    return '<div class="row lin cum' + (o.faltan ? '' : ' hoy') + '"><div class="datebox"><b>' + d.getDate() + '</b><span>' + U.MESES[d.getMonth()].slice(0, 3) + '</span></div>' + (o.atleta ? App.avatar(o.atleta) : '') + '<div class="grow"><b>' + esc(o.nombre) + '</b><div class="muted">' + cuando + '. ' + esc(o.rol) + (o.hijos.length ? ' de ' + esc(une(o.hijos)) : '') + '</div></div><div class="cum-b">' + boton(o, id) + '</div></div>';
+    return '<div class="row lin cum' + (o.faltan ? '' : ' hoy') + '"><div class="datebox"><b>' + d.getDate() + '</b><span>' + U.MESES[d.getMonth()].slice(0, 3) + '</span></div>' + (o.atleta ? App.avatar(o.atleta) : '') + '<div class="grow"><b>' + esc(o.nombre) + '</b><div class="muted">' + cuando + '. ' + esc(o.rol) + (o.hijos.length ? ' de ' + esc(une(o.hijos)) : '') + (o.atleta && !o.faltan && o.tel && edita() ? '. Le llega ' + (o.propio ? 'a su WhatsApp' : 'al WhatsApp del representante') : '') + '</div></div><div class="cum-b">' + boton(o, id) + '</div></div>';
   };
   App.cumpleBind = el => $$('[data-cum]', el).forEach(b => {
     b.onclick = () => {
