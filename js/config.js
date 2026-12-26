@@ -30,7 +30,7 @@ window.CLUB_CONFIG = {
     whatsappAdmin: '584246744620', // recibe las fichas de inscripción
     director: 'Néstor Avila', cargoDirector: 'Director General',
     presidente: 'Gustavo Fritz',   // la cédula se escribe en Configuración (no va en el código)
-    urlPublica: 'https://biocolombiaplus-max.github.io/talentosdelsur/'
+    urlPublica: 'https://talentosdelsur.vercel.app/'
   },
 
   LOCALE: 'es-VE',

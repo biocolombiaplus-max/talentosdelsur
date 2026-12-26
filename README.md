@@ -11,7 +11,7 @@ App web (PWA) para la escuela de fútbol: inscripción digital, atletas, deudas 
 Mientras `FIREBASE` esté vacío en `js/config.js`, los datos son ficticios y quedan solo en el navegador. Se entra con `app.html?demo=admin` (también `super`, `deportivo`, `planificacion`, `entrenador`, `representante`).
 
 ## Ponerla en producción
-1. **GitHub Pages:** Settings → Pages → Deploy from a branch → elige la rama y `/ (root)`.
+1. **Publicación:** Vercel, en https://talentosdelsur.vercel.app/ (sitio estático, sin compilación). Si cambia el dominio, actualiza `urlPublica` en `js/config.js` y las etiquetas `og:` de los HTML.
 2. **Firebase:** crea el proyecto, activa Authentication (correo y contraseña) y Realtime Database, y pega la configuración web en `js/config.js`.
 3. **Reglas:** pega `database.rules.json` en Realtime Database → Reglas. Hazlo antes de compartir el formulario: protegen los datos de los menores.
 4. Entra a `app.html` y crea el superusuario (solo se puede una vez). Hazlo de inmediato.
