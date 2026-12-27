@@ -103,3 +103,20 @@ window.demoPatrocinadores = function (DB) {
   DB._write('config/privado/patrocinios/pat1', { aporte: 300, contacto: 'Contacto de ejemplo', acuerdo: 'Logo en el uniforme' });
   DB._write('config/publico/patroDemo', true); DB._save();
 };
+/* Mediciones de ejemplo: ocho meses con casos distintos para ver cada situación. */
+window.demoNutricion = function (DB, U) {
+  'use strict';
+  const K = window.CRECE, T = DB._read('atletas') || {}, N = {}, hoy = new Date();
+  /* IMC al inicio y al final, estatura al inicio y al final (en puntajes Z) y si ya se midió este mes */
+  const Z = { demo01: [.1, .3, .3, .3, 1], demo02: [.7, 1.3, .6, .65, 1], demo03: [1.9, 2.2, 1, 1, 1], demo04: [-1.5, -2.25, -.4, -.45, 1], demo05: [-.3, -.2, .1, .1, 1], demo06: [.4, .5, -.6, -.6, 0], demo07: [.1, -.1, -.3, 0, 1], demo08: [-.6, -.4, .3, .35, 0], demo09: [.9, .6, -.2, -.1, 1], demo10: [0, .2, .4, .45, 1], demo11: [-.8, -.7, -.3, -.3, 0], demo12: [.3, .2, .6, .65, 1], demo13: [0, .1, 0, 0, 1], demo14: [1.5, 1.2, -.5, -.4, 1], demo15: [.2, .2, .3, .3, -1], demo16: [-.4, -.4, 0, 0, -1] };
+  Object.entries(Z).forEach(([id, [a, b, c, d, mes]]) => {
+    const x = T[id]; if (!x) return; const s = K.sexoDe(x.genero); let u;
+    for (let k = 7; k >= (mes === 1 ? 0 : 1); k--) {
+      const f = new Date(hoy.getFullYear(), hoy.getMonth() - k, Math.min(hoy.getDate(), 10)), fecha = U.iso(f), m = Math.min(227.9, K.meses(x.fechaNacimiento, fecha)), p = (7 - k) / 7;
+      const h = Math.round(K.valor('talla', s, m, c + (d - c) * p) * 10) / 10, w = Math.round(K.valor('imc', s, m, a + (b - a) * p) * (h / 100) ** 2 * 10) / 10;
+      u = { peso: w, estatura: h, por: 'Profe Demo', creado: f.getTime() }; if (mes >= 0) (N[id] = N[id] || {})[fecha] = u;
+    }
+    DB._write('atletas/' + id + '/peso', u.peso); DB._write('atletas/' + id + '/estatura', u.estatura);
+  });
+  DB._write('nutricion', Object.assign(N, DB._read('nutricion') || {})); DB._write('config/publico/nutriDemo', true); DB._save();
+};

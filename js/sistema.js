@@ -6,7 +6,7 @@
   const C = window.C, App = window.App; const { U, UI, CFG, ROLES, PERMS } = C; const S = App.S;
   const $ = U.$, $$ = U.$$, esc = U.esc, ico = App.ico;
   const rolB = k => { const r = ROLES[k] || { nombre: k, color: '#666' }; return '<span class="badge" style="background:' + r.color + '1f;color:' + r.color + '">' + esc(r.nombre) + '</span>'; };
-  const MODS = [['atletas', 'Atletas'], ['cobranza', 'Cobranza'], ['documentos', 'Documentos'], ['torneos', 'Torneos'], ['partidos', 'Partidos'], ['entrenamientos', 'Entrenamientos'], ['asistencia', 'Asistencia'], ['envivo', 'Planilla en vivo'], ['estadisticas', 'Estadísticas'], ['usuarios', 'Usuarios'], ['config', 'Configuración'], ['cuenta', 'Su estado de cuenta']];
+  const MODS = [['atletas', 'Atletas'], ['cobranza', 'Cobranza'], ['documentos', 'Documentos'], ['nutricion', 'Nutrición y crecimiento'], ['torneos', 'Torneos'], ['partidos', 'Partidos'], ['entrenamientos', 'Entrenamientos'], ['asistencia', 'Asistencia'], ['envivo', 'Planilla en vivo'], ['estadisticas', 'Estadísticas'], ['usuarios', 'Usuarios'], ['config', 'Configuración'], ['cuenta', 'Su estado de cuenta']];
 
   App.views.usuarios = {
     title: 'Usuarios y permisos', mod: 'usuarios', sub: 'Quién entra y qué puede ver',

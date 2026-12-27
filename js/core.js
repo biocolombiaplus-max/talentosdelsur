@@ -144,12 +144,12 @@
   };
   // 'e' = editar, 'v' = ver, ausente = sin acceso
   const PERMS = {
-    super:         { dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', usuarios: 'e', config: 'e', patrocinadores: 'e', perfil: 'v' },
-    admin:         { dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'v', entrenamientos: 'v', estadisticas: 'v', config: 'e', patrocinadores: 'e', perfil: 'v' },
-    deportivo:     { dashboard: 'v', atletas: 'v', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', patrocinadores: 'v', perfil: 'v' },
+    super:         { nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', usuarios: 'e', config: 'e', patrocinadores: 'e', perfil: 'v' },
+    admin:         { nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'v', entrenamientos: 'v', estadisticas: 'v', config: 'e', patrocinadores: 'e', perfil: 'v' },
+    deportivo:     { nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', patrocinadores: 'v', perfil: 'v' },
     planificacion: { dashboard: 'v', partidos: 'e', entrenamientos: 'e', patrocinadores: 'v', perfil: 'v' },
-    entrenador:    { dashboard: 'v', atletas: 'v', torneos: 'v', partidos: 'v', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'v', patrocinadores: 'v', perfil: 'v' },
-    representante: { inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', perfil: 'v' }
+    entrenador:    { nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'v', partidos: 'v', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'v', patrocinadores: 'v', perfil: 'v' },
+    representante: { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', perfil: 'v' }
   };
   const can = (rol, mod, level = 'v') => {
     const p = (PERMS[rol] || {})[mod]; if (!p) return false;
@@ -289,6 +289,7 @@
       } else {
         if (window.seedDemo && !LocalDB._read('config/publico/seeded')) window.seedDemo(C, LocalDB, LocalAuth);
         if (window.demoPatrocinadores && !LocalDB._read('config/publico/patroDemo')) window.demoPatrocinadores(LocalDB);
+        if (window.demoNutricion && window.CRECE && !LocalDB._read('config/publico/nutriDemo')) window.demoNutricion(LocalDB, U);
         LocalAuth.init();
         C.db = LocalDB; C.auth = LocalAuth;
       }

@@ -57,7 +57,8 @@
     { id: 'cobranza', label: 'Cobranza', icon: 'wallet', mod: 'cobranza', count: () => App.reportes ? App.reportes().length : 0 },
     { id: 'documentos', label: 'Documentos', icon: 'doc', mod: 'documentos' },
     { g: 'Deportivo' },
-    { id: 'torneos', label: 'Torneos', icon: 'trophy', mod: 'torneos' },
+    { id: 'nutricion', get label() { return S.rol === 'representante' ? 'Crecimiento' : 'Nutrición'; }, icon: 'regla', mod: 'nutricion', menu: () => S.rol === 'representante' || App.can('cobranza') },
+    { id: 'torneos', label: 'Torneos', icon: 'trophy', mod: 'torneos', menu: () => App.can('nutricion') && !App.can('cobranza') },
     { id: 'partidos', label: 'Partidos', icon: 'ball', mod: 'partidos' },
     { id: 'entrenamientos', label: 'Entrenamientos', icon: 'train', mod: 'entrenamientos' },
     { id: 'envivo', label: 'Planilla en vivo', icon: 'live', mod: 'envivo' },
@@ -167,8 +168,8 @@
     sub('config', 'config/publico');
     if (S.rol === 'representante') {
       const ids = Object.keys(S.me.atletas || {}); S.atletaId = ids.includes(S.atletaId) ? S.atletaId : ids[0] || '';
-      ['atletas', 'cuentas', 'reportesPago'].forEach(k => { S.data[k] = {}; ids.forEach(id => App.unsubs.push(C.db.on(k + '/' + id, v => { if (v) S.data[k][id] = v; else delete S.data[k][id]; rerender(); }))); });
-    } else if (App.can('atletas')) sub('atletas', 'atletas');
+      ['atletas', 'cuentas', 'reportesPago', 'nutricion'].forEach(k => { S.data[k] = {}; ids.forEach(id => App.unsubs.push(C.db.on(k + '/' + id, v => { if (v) S.data[k][id] = v; else delete S.data[k][id]; rerender(); }))); });
+    } else if (App.can('atletas')) { sub('atletas', 'atletas'); if (App.can('nutricion')) sub('nutricion', 'nutricion'); }
     if (App.can('cobranza')) { ['cuentas', 'reportesPago', 'tarifas', 'adjuntos', 'cobros'].forEach(k => sub(k, k)); sub('movimientos', 'finanzas/movimientos'); }
     if (App.can('documentos')) sub('documentos', 'documentos');
     if (App.can('config')) sub('privado', 'config/privado');

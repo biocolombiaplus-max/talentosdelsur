@@ -92,6 +92,16 @@
       ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
       ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))"
     },
+    "nutricion": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador'))",
+      "$id": {
+        ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('atletas').child($id).val() == true)",
+        "$fecha": {
+          ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador'))",
+          ".validate": "$fecha.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.hasChildren(['peso','estatura']) && newData.child('peso').isNumber() && newData.child('peso').val() >= 8 && newData.child('peso').val() <= 200 && newData.child('estatura').isNumber() && newData.child('estatura').val() >= 70 && newData.child('estatura').val() <= 230"
+        }
+      }
+    },
     "torneos": {
       ".read": "auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true",
       ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo'))"

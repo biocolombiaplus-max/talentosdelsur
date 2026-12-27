@@ -31,5 +31,13 @@ Plantilla de WhatsApp por aprobar en Meta, categoría Utilidad, idioma español 
 
 > Hola, {{1}}. Le recordamos el pago de {{2}}. Total: {{3}}, {{4}}. Responda este mensaje para indicarle cómo pagar. Si ya pagó, envíenos la referencia. Talentos del Sur.
 
+## Nutrición y crecimiento
+
+- `js/oms.js`: valores L, M y S de la OMS (2006 hasta los 5 años, 2007 de 5 a 19). No se editan.
+- `js/crecimiento.js`: cálculo del puntaje Z, clasificación, alertas y recomendaciones. No depende de la pantalla, se puede probar con Node.
+- `js/nutricion.js`: panel del atleta, curvas, lista del cuerpo técnico y medición por grupo.
+- Las mediciones se guardan en `nutricion/{atleta}/{AAAA-MM-DD}`. Las escriben super, administración, dirección deportiva y entrenadores. Cada familia solo lee las de sus hijos.
+- Es una orientación, no un diagnóstico. Los textos de recomendaciones debe aprobarlos un nutricionista o pediatra antes de usarse con familias.
+
 ## Adaptarla a otro club
 Cambia `js/config.js` (nombre, contactos, categorías, perfiles, Firebase), `js/legal.js` (normas y convenios), `assets/` (escudo e íconos), los colores en `css/` y los textos fijos de `registro.html`, `app.html`, `index.html` y `manifest.json`. Cada club usa su propio proyecto de Firebase.
