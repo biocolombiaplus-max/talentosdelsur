@@ -17,5 +17,19 @@ Mientras `FIREBASE` esté vacío en `js/config.js`, los datos son ficticios y qu
 4. Entra a `app.html` y crea el superusuario (solo se puede una vez). Hazlo de inmediato.
 5. En Configuración escribe precios, datos de pago, canchas, cédula del presidente y firma del director. Esos datos no van en el código, porque el repositorio es público.
 
+## Cobros automáticos
+`api/cobros.js` envía los cobros cada mañana (horario en `vercel.json`, en UTC). Las reglas y los textos están en `js/cobros-plan.js`. Requiere Firebase conectado y estas variables en Vercel → Settings → Environment Variables (después, volver a desplegar):
+
+| Variable | Qué es |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT` | JSON completo de la cuenta de servicio (Firebase → Configuración → Cuentas de servicio). Da acceso total a la base: nunca en el código. |
+| `CRON_SECRET` | Texto largo y aleatorio; Vercel lo usa para llamar al envío |
+| `SMTP_USER`, `SMTP_PASS` | Correo del club y su contraseña de aplicación de Google. Con otro proveedor, también `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` |
+| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` | Opcional. WhatsApp Cloud API de Meta |
+
+Plantilla de WhatsApp por aprobar en Meta, categoría Utilidad, idioma español (`es`), nombre `recordatorio_pago`:
+
+> Hola, {{1}}. Le recordamos el pago de {{2}}. Total: {{3}}, {{4}}. Responda este mensaje para indicarle cómo pagar. Si ya pagó, envíenos la referencia. Talentos del Sur.
+
 ## Adaptarla a otro club
 Cambia `js/config.js` (nombre, contactos, categorías, perfiles, Firebase), `js/legal.js` (normas y convenios), `assets/` (escudo e íconos), los colores en `css/` y los textos fijos de `registro.html`, `app.html`, `index.html` y `manifest.json`. Cada club usa su propio proyecto de Firebase.

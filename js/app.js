@@ -166,7 +166,7 @@
       const ids = Object.keys(S.me.atletas || {}); S.atletaId = ids.includes(S.atletaId) ? S.atletaId : ids[0] || '';
       ['atletas', 'cuentas', 'reportesPago'].forEach(k => { S.data[k] = {}; ids.forEach(id => App.unsubs.push(C.db.on(k + '/' + id, v => { if (v) S.data[k][id] = v; else delete S.data[k][id]; rerender(); }))); });
     } else if (App.can('atletas')) sub('atletas', 'atletas');
-    if (App.can('cobranza')) { ['cuentas', 'reportesPago', 'tarifas', 'adjuntos'].forEach(k => sub(k, k)); sub('movimientos', 'finanzas/movimientos'); }
+    if (App.can('cobranza')) { ['cuentas', 'reportesPago', 'tarifas', 'adjuntos', 'cobros'].forEach(k => sub(k, k)); sub('movimientos', 'finanzas/movimientos'); }
     if (App.can('documentos')) sub('documentos', 'documentos');
     if (App.can('config')) sub('privado', 'config/privado');
     if (App.can('usuarios')) { sub('usuarios', 'usuarios'); sub('auditoria', 'auditoria'); }

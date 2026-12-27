@@ -375,26 +375,8 @@
   const catPorNacimiento = f => { const y = +String(f || '').slice(0, 4); if (!y) return ''; const e = CFG.TEMPORADA - y; return e > CFG.EDAD_MAX ? CFG.LIBRE.id : e < CFG.EDAD_MIN ? '' : String(y); };
   const puedeEvolucion = f => { const y = +String(f || '').slice(0, 4); return y >= CFG.EVOLUCION.desde && y <= CFG.EVOLUCION.hasta; };
 
-  /* ───────────────────────── Cuenta del atleta ─────────────────────────
-     cuentas/{id} = { perfil:{tipo}, cargos:{}, abonos:{} }
-     Cada abono puede decir a qué cargo aplica; lo demás se reparte del
-     cargo más antiguo al más nuevo. Lo que sobra es saldo a favor. */
-  function estadoCuenta(cta) {
-    cta = cta || {}; const hoy = U.today();
-    const cargos = U.list(cta.cargos).map(c => Object.assign({ pagado: 0 }, c)).sort((a, b) => ((a.vence || a.fecha || '') + (a.creado || 0)).localeCompare((b.vence || b.fecha || '') + (b.creado || 0)));
-    const abonos = U.list(cta.abonos).sort((a, b) => ((a.fecha || '') + (a.creado || 0)).localeCompare((b.fecha || '') + (b.creado || 0)));
-    let libre = 0;
-    abonos.forEach(a => {
-      let q = +a.monto || 0;
-      Object.entries(a.aplica || {}).forEach(([k, v]) => { const c = cargos.find(x => x.id === k); if (!c) return; const m = Math.min(+v || 0, U.r2(c.monto - c.pagado), q); if (m > 0) { c.pagado = U.r2(c.pagado + m); q = U.r2(q - m); } });
-      libre = U.r2(libre + q);
-    });
-    cargos.forEach(c => { const m = Math.min(libre, U.r2(c.monto - c.pagado)); if (m > 0) { c.pagado = U.r2(c.pagado + m); libre = U.r2(libre - m); } });
-    cargos.forEach(c => { c.debe = U.r2(c.monto - c.pagado); c.estado = c.debe <= 0 ? 'pagado' : (c.vence && c.vence < hoy) ? 'mora' : c.pagado > 0 ? 'abonado' : 'pendiente'; });
-    const pend = cargos.filter(c => c.debe > 0);
-    const sum = (l, k) => U.r2(l.reduce((t, x) => t + (+x[k] || 0), 0));
-    return { cargos, abonos, pendientes: pend, debe: sum(pend, 'debe'), mora: sum(pend.filter(c => c.estado === 'mora'), 'debe'), favor: libre, pagado: sum(abonos, 'monto'), perfil: (cta.perfil && cta.perfil.tipo) || 'regular' };
-  }
+  /* La cuenta se calcula en calculo.js, el mismo archivo que usa el envío automático */
+  const estadoCuenta = cta => window.CALCULO.estadoCuenta(cta, U.today());
 
   const C = { CFG, HAS_FB, PREVIEW, U, CAT, ROLES, PERMS, can, UI, init, DEMO_USERS, DEMO_PASS, db: null, auth: null, catById, catLabel, catPorNacimiento, puedeEvolucion, estadoCuenta };
   window.C = C;

@@ -42,6 +42,7 @@ window.seedDemo = function (C, DB, AUTH) {
       madreNombre: r[7] || null, madreCedula: r[7] ? '150002' + String(10 + L.findIndex(x => x[7] === r[7])) : null, madreTelefono: tel, repNombre: r[7] || null, repCedula: r[7] ? '150002' + String(10 + L.findIndex(x => x[7] === r[7])) : null, repTelefono: tel, repParentesco: r[7] ? 'Madre' : null, madreNacimiento: r[7] ? nacMadre(i) : null, repNacimiento: r[7] ? nacMadre(i) : null, repEmail: 'familia' + (i + 1) + '@ejemplo.com', emergenciaNombre: 'Contacto de ejemplo', emergenciaTelefono: '0400 000 2000', emergenciaParentesco: 'Tío(a)',
       temporada: CFG.TEMPORADA, estado: r[6], origen: 'formulario', creado: now - (pend ? i % 3 + 1 : 90 - i) * DIA, aprobadoEn: pend ? null : now - (88 - i) * DIA, radicado: CFG.CLUB.sigla + '-DEMO-' + (1001 + i), codigo: 'DEMO' + i + '-' + (4821 + i * 37)
     };
+    if (r[7]) T.atletas[id].repEmail = 'familia' + (1 + L.findIndex(x => x[7] === r[7])) + '@ejemplo.com';
     T.indice['V-' + doc] = id;
     T.adjuntos[id] = { creado: now, codigo: T.atletas[id].codigo }; if (!pend && i > 2) T.adjuntos[id].firmaClub = { por: 'Administración', rol: 'Administrador', fecha: now - (88 - i) * DIA };
     C.LEGAL && C.LEGAL.CLAUSULAS.forEach(c => { T.atletas[id][c.id] = true; });

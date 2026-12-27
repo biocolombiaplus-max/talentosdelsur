@@ -1,0 +1,8 @@
+{
+  "name": "talentos-del-sur",
+  "private": true,
+  "description": "Solo para la función de envío de cobros. La app no necesita compilación.",
+  "dependencies": {
+    "nodemailer": "^11.4.1"
+  }
+}
