@@ -73,6 +73,9 @@
   App.atletas = () => App.list('atletas');
   App.activos = () => App.atletas().filter(s => s.estado === 'activo');
   App.pendientes = () => App.atletas().filter(s => s.estado === 'pendiente');
+  /* Hermanos: comparten representante, padre o madre (por cédula) */
+  App.hermanos = a => { const ks = ['repCedula', 'padreCedula', 'madreCedula'], m = ks.map(k => a[k]).filter(Boolean); return App.atletas().filter(b => b.id !== a.id && !['rechazado', 'inactivo'].includes(b.estado) && ks.some(k => b[k] && m.includes(b[k]))); };
+  App.hermanosHTML = (a, base) => { const l = App.hermanos(a); return l.length ? '<p class="hermanos">' + (l.length > 1 ? 'Hermanos: ' : 'Hermano o hermana: ') + l.map(h => '<a href="#/' + (base && App.sinFirma(h) ? base : 'atleta') + '/' + h.id + '">' + esc(U.fullName(h)) + '</a>').join(', ') + '</p>' : ''; };
   App.atleta = id => { const a = (S.data.atletas || {})[id]; return a ? Object.assign({ id }, a) : null; };
   App.catName = id => id === 'todas' ? 'Todas las categorías' : C.catLabel(id);
   App.catBadge = id => { const c = C.catById(id), k = c ? c.color : '#3d342a'; return '<span class="badge" style="background:' + k + '1f;color:' + k + '">' + esc(App.catName(id)) + '</span>'; };

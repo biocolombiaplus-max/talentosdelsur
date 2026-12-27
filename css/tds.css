@@ -90,3 +90,4 @@ body.pro select{padding-right:36px;text-overflow:ellipsis}
 .co-d{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.co-f .acc{width:auto}@media(max-width:760px){.lista .co-f,.co-f{flex-wrap:wrap;align-items:flex-start}.co-f .acc{width:100%;padding-left:0}}
 .co-cab div{display:flex;gap:12px;padding:5px 0}.co-cab dt{color:var(--muted);width:58px;flex:none}.co-cab dd{font-weight:600;overflow-wrap:anywhere}.co-prev{width:100%;height:60vh;border:1px solid var(--line2);border-radius:12px;margin-top:10px;background:#f3efe7}
 .co-msg{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:#eef7ea;border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.5}.co-fin{line-height:1.6;font-size:16px}
+.hermanos{margin-top:4px;color:var(--muted)}.hermanos a{font-weight:700}

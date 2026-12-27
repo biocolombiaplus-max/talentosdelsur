@@ -18,6 +18,12 @@
   C.db.get('config/publico/whatsappAdmin').then(v => { if (v) clubPhone = v; }).catch(() => { });
 
   const form = $('#form'), steps = $$('.step', form), F = n => form.elements[n];
+  /* Hermanos: lo de la familia queda en este teléfono 60 días para no volver a escribirlo */
+  const FAMILIA = CFG.ID + '_familia', FIRMA = CFG.ID + '_firma', ABRIR = CFG.ID + '_abrir';
+  const DE_FAMILIA = ['quienFirma', 'apellidos', 'nacPais', 'nacEstado', 'direccion', 'municipio', 'parroquia', 'parroquiaOtra', 'casaEstudio', 'emergenciaNombre', 'emergenciaTelefono', 'emergenciaParentesco', 'tieneSeguro', 'seguro', 'seguroTelefono', 'seguroCanal'].concat(...['padre', 'madre', 'rep', 'aut'].map(p => ['Nombre', 'Cedula', 'Telefono', 'Nacimiento', 'Email', 'Parentesco'].map(k => p + k)));
+  const leer = (s, k) => { try { return JSON.parse(s.getItem(k) || 'null'); } catch (e) { return null; } };
+  let familia = leer(localStorage, FAMILIA); if (familia && Date.now() - familia.ts > 60 * 864e5) { localStorage.removeItem(FAMILIA); familia = null; }
+  let hermano = '', completa = false;           // hermano: nombre del que ya está inscrito; completa: pidió revisar también lo de la familia
   let cur = 0, foto = '', comp = '', saved = null, adj = null, pdfBlob = null, rep = '';
 
   const TELS = ['repTelefono', 'emergenciaTelefono', 'padreTelefono', 'madreTelefono', 'autTelefono', 'telefono', 'seguroTelefono'];
@@ -37,6 +43,21 @@
   $('#waCards').innerHTML = card('atletaWa', 'no', 'No tiene', 'Todo llega al representante') + card('atletaWa', 'si', 'Sí, agregar su número', 'Con permiso del representante'); $('input[name=atletaWa][value=no]').checked = true;
   $('#segCards').innerHTML = card('tieneSeguro', 'si', 'Sí tiene', 'Agregar los datos') + card('tieneSeguro', 'no', 'No tiene', 'Se llama a la familia');
   $('#segs').innerHTML = steps.map((s, i) => '<button type="button" aria-label="Paso ' + (i + 1) + ': ' + esc(s.dataset.title) + '"></button>').join('');
+
+  /* ── Modo hermano: 5 pasos, solo con lo que cambia de un hijo a otro ── */
+  const visibles = () => steps.map((s, i) => i).filter(i => !hermano || completa || (i !== 1 && i !== 2));
+  const caja = n => $('[data-f=' + n + ']').closest('.box');
+  function modoHermano() {
+    if (!hermano) return; const f = familia ? familia.datos : {}, est = caja('casaEstudio'), wa = $('#waBox'), b = $('#famBox');
+    if (est.closest('.step') !== steps[0]) { steps[0].append(est, wa); steps[3].append($('#acts').closest('.box')); }
+    $('.who', steps[0]).classList.add('hidden'); ['emergenciaNombre', 'autNombre'].forEach(n => caja(n).classList.toggle('hidden', !completa));
+    b.classList.toggle('hidden', completa); $('#famDe').textContent = hermano; $('#famLista').innerHTML = [['Representante', f.repNombre], ['Padre y madre', [f.padreNombre, f.madreNombre].filter(Boolean).join(' y ')], ['Dirección', f.direccion], ['Emergencia', f.emergenciaNombre], ['Puede retirarlo', f.autNombre]].filter(x => x[1]).map(x => '<div><dt>' + x[0] + '</dt><dd>' + esc(x[0] === 'Dirección' ? x[1] : U.title(x[1])) + '</dd></div>').join('');
+    $('#segCopia').classList.toggle('hidden', f.tieneSeguro !== 'si'); $('#pagoCopia').classList.toggle('hidden', !f.pagoReferencia); $$('[data-de]').forEach(e => { e.textContent = hermano; });
+  }
+  function abrirHermano() {
+    const h = familia.hijos[familia.hijos.length - 1]; try { localStorage.setItem(DRAFT, JSON.stringify(Object.assign({}, familia.datos, { _hermano: h.nombre }))); sessionStorage.setItem(ABRIR, '1'); } catch (e) { } location.reload();
+  }
+  $('#famCambiar').onclick = () => { completa = true; modoHermano(); show(0); UI.toast('Agregamos los pasos de la familia y la dirección para que los revises'); };
 
   /* ── Normas y cláusulas ── */
   const N = C.LEGAL.NORMAS, li = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
@@ -157,7 +178,7 @@
     if (o.telefono && !o.atletaWa) $('input[name=atletaWa][value=si]').checked = true;
     rep = o.quienFirma || ''; applyLugar(o); applyParr(o);
   }
-  const saveNow = () => { if (saved) return; const d = collect(); C.LEGAL.CLAUSULAS.forEach(c => delete d[c.id]); delete d.telefonoAutorizado; d._foto = foto; d._step = cur; try { localStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) { } };
+  const saveNow = () => { if (saved) return; const d = collect(); C.LEGAL.CLAUSULAS.forEach(c => delete d[c.id]); delete d.telefonoAutorizado; d._foto = foto; d._step = cur; d._hermano = hermano; d._completa = completa; try { localStorage.setItem(DRAFT, JSON.stringify(d)); } catch (e) { } };
   const saveDraft = U.debounce(saveNow, 400);
   form.addEventListener('input', e => { const f = e.target.closest('.field'); if (f) clearErr(f); saveDraft(); });
   form.addEventListener('change', e => {
@@ -201,23 +222,31 @@
   }
   function show(i, scroll) {
     cur = Math.max(0, Math.min(steps.length - 1, i)); const fin = cur === steps.length - 1;
+    const vis = visibles(); if (!vis.includes(cur)) cur = vis.find(k => k > cur);
     steps.forEach((s, k) => s.classList.toggle('on', k === cur));
-    $$('#segs button').forEach((b, k) => { b.className = k < cur ? 'ok' : k === cur ? 'on' : ''; b.disabled = k > cur; b.onclick = () => show(k, true); });
-    $('#stepTitle').textContent = steps[cur].dataset.title; $('#stepCount').textContent = 'Paso ' + (cur + 1) + ' de ' + steps.length;
+    $$('#segs button').forEach((b, k) => { b.classList.toggle('hidden', !vis.includes(k)); b.className = !vis.includes(k) ? 'hidden' : k < cur ? 'ok' : k === cur ? 'on' : ''; b.disabled = k > cur; b.onclick = () => show(k, true); });
+    $('#stepTitle').textContent = steps[cur].dataset.title; $('#stepCount').textContent = 'Paso ' + (vis.indexOf(cur) + 1) + ' de ' + vis.length;
     $('#nextBtn').textContent = fin ? 'Firmar y enviar' : 'Siguiente'; $('#prevBtn').textContent = cur ? 'Atrás' : 'Salir';
-    if (fin) { resumen(); requestAnimationFrame(() => { s1.size(); s2.size(); }); }
+    if (fin) { resumen(); requestAnimationFrame(() => { s1.size(); s2.size(); }); $('#firmaUsar').classList.toggle('hidden', !hermano || adulto() || !sessionStorage.getItem(FIRMA)); }
     const nom = F('nombres').value.trim().split(' ')[0]; $('[data-tiene]').textContent = nom ? U.title(nom) : 'El atleta'; $$('[data-atleta]').forEach(e => { e.textContent = nom ? 'de ' + U.title(nom) : 'del atleta'; });
     if (scroll !== false) window.scrollTo(0, 0);
-    saveDraft();
+    saveNow();
   }
   const view = v => ['intro', 'flow', 'done'].forEach(x => $('#' + x).classList.toggle('hidden', x !== v));
   $('#startBtn').onclick = () => { view('flow'); show(cur); };
   $('#editBtn').onclick = () => show(0);
-  $('#prevBtn').onclick = () => { if (cur) show(cur - 1); else { saveNow(); view('intro'); } };
-  $('#nextBtn').onclick = () => { if (valid()) { if (cur === steps.length - 1) submit(); else show(cur + 1); } };
+  $('#prevBtn').onclick = () => { if (cur) show(visibles().filter(k => k < cur).pop()); else { saveNow(); view('intro'); } };
+  $('#nextBtn').onclick = () => { if (valid()) { if (cur === steps.length - 1) submit(); else show(visibles().find(k => k > cur)); } };
+  $('#firmaUsar').onclick = () => s1.poner(sessionStorage.getItem(FIRMA));
   $('#inviteBtn').onclick = () => C.Share.shareInvite();
-  try { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (d && (d.nombres || d.documento || d.repNombre)) { foto = d._foto || ''; showFoto(); fill(d); cur = d._step || 0; $('#draftNote').classList.remove('hidden'); $('#startBtn').textContent = 'Continuar la ficha'; } } catch (e) { }
-  applyAll();
+  try { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (d && (d.nombres || d.documento || d.repNombre)) { hermano = d._hermano || ''; completa = !!d._completa; foto = d._foto || ''; showFoto(); fill(d); cur = d._step || 0; $('#draftNote').classList.remove('hidden'); $('#startBtn').textContent = 'Continuar la ficha'; } } catch (e) { }
+  applyAll(); modoHermano();
+  if (sessionStorage.getItem(ABRIR)) { sessionStorage.removeItem(ABRIR); view('flow'); show(0); }
+  else if (familia && !localStorage.getItem(DRAFT)) {
+    const ns = familia.hijos.map(h => h.nombre); $('#famNota').classList.remove('hidden'); $('#famYa').textContent = ns.length > 1 ? ns.slice(0, -1).join(', ') + ' y ' + ns[ns.length - 1] : ns[0];
+    $('#startBtn').textContent = 'Inscribir a otro hijo'; $('#startBtn').onclick = abrirHermano; $('#ceroBtn').onclick = () => { view('flow'); show(0); };
+    $('#olvidaBtn').onclick = () => { localStorage.removeItem(FAMILIA); sessionStorage.removeItem(FIRMA); location.reload(); };
+  }
 
   /* ── Envío ── */
   async function codigo(t) {
@@ -228,7 +257,7 @@
   async function build() {
     const d = collect(), t = new Date();
     ['nombres', 'apellidos', 'repNombre', 'padreNombre', 'madreNombre', 'emergenciaNombre', 'autNombre'].forEach(n => { d[n] = U.title(d[n]).trim(); });
-    if (d.tipoDoc === 'SC') d.documento = 'SC' + U.onlyDigits(d.repCedula) + '-' + d.fechaNacimiento.replace(/-/g, '');
+    if (d.tipoDoc === 'SC') d.documento = 'SC' + U.onlyDigits(d.repCedula) + '-' + d.fechaNacimiento.replace(/-/g, '') + '-' + d.nombres.split(' ')[0].normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase(); // el nombre distingue a los gemelos
     else d.documento = d.tipoDoc === 'P' ? d.documento.toUpperCase().replace(/[^A-Z0-9]/g, '') : U.onlyDigits(d.documento);
     ['repCedula', 'padreCedula', 'madreCedula', 'autCedula'].forEach(n => { d[n] = U.onlyDigits(d[n]); });
     d.lugarNacimiento = lugarTexto(d); if (!LG.ESTADOS[d.nacPais]) { d.nacEstado = ''; d.nacCiudad = OTRA; } if (d.nacCiudad === OTRA) d.nacCiudad = U.title(d.nacCiudadOtra).trim(); delete d.nacCiudadOtra;
@@ -254,6 +283,12 @@
       const [d, a] = await build(); const id = U.uid('a'); const llave = 'indice/' + d.tipoDoc + '-' + d.documento;
       await C.db.createMulti({ ['atletas/' + id]: d, ['adjuntos/' + id]: a, [llave]: id }, llave);
       saved = Object.assign({ id }, d); adj = a; try { localStorage.removeItem(DRAFT); } catch (e) { }
+      const o = collect(), n = d.nombres.split(' ')[0]; familia = null;
+      if (o.repNombre) { // un adulto que se inscribe solo no guarda familia
+        const datos = {}; DE_FAMILIA.concat(o.yaPago === 'si' ? ['pagoMetodo', 'pagoFecha', 'pagoReferencia'] : []).forEach(k => { if (o[k]) datos[k] = o[k]; });
+        const antes = hermano ? leer(localStorage, FAMILIA) : null; familia = { ts: Date.now(), datos, hijos: ((antes && antes.hijos) || []).concat({ nombre: n }) };
+        try { localStorage.setItem(FAMILIA, JSON.stringify(familia)); if (!adulto()) sessionStorage.setItem(FIRMA, a.firmaRep); } catch (e) { }
+      }
       done();
     } catch (e) {
       console.error(e);
@@ -264,17 +299,13 @@
   }
   const msg = () => (C.HAS_FB ? '' : '*[PRUEBA]*\n') + '✅ *Ficha de inscripción ' + CFG.TEMPORADA + '*\n\nAtleta: *' + U.fullName(saved) + '*\nCategoría: ' + C.catLabel(saved.categoria) + '\nRepresentante: ' + (saved.repNombre || 'El mismo atleta') + '\nRadicado: *' + saved.radicado + '*\nVerificación: ' + saved.codigo + (adj.pago ? '\nPago reportado: ' + adj.pago.monto + ' por ' + adj.pago.metodo + (adj.pago.referencia ? ' (ref. ' + adj.pago.referencia + ')' : '') : '') + '\n\nAdjunto la ficha firmada en PDF.';
   async function done() {
-    view('done'); window.scrollTo(0, 0);
+    view('done'); window.scrollTo(0, 0); $('#otroBox').classList.toggle('hidden', !familia);
+    if (familia && familia.hijos.length > 1) { $('#otroYa').textContent = 'Ya inscribiste a ' + familia.hijos.map(h => h.nombre).join(', ').replace(/, ([^,]*)$/, ' y $1') + '.'; $('#otroT').textContent = '¿Falta otro hijo?'; }
     $('#doneName').textContent = U.fullName(saved); $('#doneCat').textContent = C.catLabel(saved.categoria); $('#doneRad').textContent = saved.radicado; $('#doneFecha').textContent = U.fdatetime(saved.creado); $('#doneCode').textContent = saved.codigo;
     try { pdfBlob = await C.PDF.blob('ficha', saved, { adj }); $('#waPdfBtn').disabled = false; $('#waPdfBtn').textContent = 'Enviar ficha al WhatsApp del club'; }
     catch (e) { console.error(e); $('#waPdfBtn').textContent = 'No se pudo generar el PDF'; }
   }
   $('#waPdfBtn').onclick = () => C.Share.sharePdf(pdfBlob, C.PDF.filename('ficha', saved), msg(), clubPhone);
   $('#pdfBtn').onclick = () => { if (pdfBlob) U.saveBlob(pdfBlob, C.PDF.filename('ficha', saved)); };
-  /* Otro hijo: conserva familia y vivienda */
-  $('#newBtn').onclick = () => {
-    const keep = {}; ['padre', 'madre'].forEach(p => ['Nombre', 'Cedula', 'Telefono', 'Nacimiento', 'Email'].forEach(k => { keep[p + k] = saved[p + k] || ''; }));
-    ['repNombre', 'repCedula', 'repTelefono', 'repNacimiento', 'repParentesco', 'repEmail', 'direccion', 'municipio', 'parroquia', 'emergenciaNombre', 'emergenciaTelefono', 'emergenciaParentesco', 'autNombre', 'autCedula', 'autTelefono', 'autParentesco'].forEach(k => { keep[k] = saved[k] || ''; });
-    keep.apellidos = saved.apellidos; try { localStorage.setItem(DRAFT, JSON.stringify(keep)); } catch (e) { } location.reload();
-  };
+  $('#newBtn').onclick = abrirHermano;
 })();

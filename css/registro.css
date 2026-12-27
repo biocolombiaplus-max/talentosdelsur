@@ -102,3 +102,11 @@ footer.foot{text-align:center;color:var(--dim);font-size:13.5px;padding:10px 18p
 select:disabled{opacity:.6}input::-webkit-date-and-time-value{text-align:left}
 .who.urgente{background:#fff1f1;color:#17120d;border:1.5px solid #f3b9bd}.who.urgente svg{color:#d90b1c}.who.urgente span{color:#4a4236}.cards.invalid .opt>div{border-color:#dc2626}
 .seg-falta{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff8d6;color:#4a3d00;font-size:14.5px;line-height:1.45}
+
+/* Hermanos */
+.varios{margin-top:20px;max-width:46ch;color:#e9e2d4;font-size:16px;line-height:1.5}.varios b{color:#fae61a}
+.fam-nota{margin-top:16px;max-width:46ch;color:#fff;font-size:16px;line-height:1.5}.fam-nota button{background:none;border:0;padding:8px 18px 8px 0;font:inherit;font-size:15px;color:#fae61a;text-decoration:underline}.fam-nota:not(.hidden)~.varios{display:none}
+.fam-box{margin:14px 0 18px;padding:18px;border-radius:18px;background:#e9f4ec}.fam-box h3{font-family:var(--display);font-size:22px;line-height:1.15;color:#0f5a29}.fam-box dl{margin:10px 0 14px}.fam-box dl div{display:grid;grid-template-columns:116px 1fr;gap:10px;padding:5px 0;font-size:15px;line-height:1.4}.fam-box dt{color:#4d6353}.fam-box dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.copia{padding:11px 14px;border-radius:12px;background:#e9f4ec;color:#0f5a29;font-size:15px;line-height:1.45;margin-bottom:12px}
+.otro-box{display:grid;gap:14px;margin-top:22px;padding:20px;border-radius:20px;background:#fff6b8;color:#2a2200;text-align:left}.otro-box h3{font-family:var(--display);font-size:26px;line-height:1.1}.otro-box p{margin-top:5px;font-size:15.5px;line-height:1.5;color:#4a3d00}
+.otro-box .btn{min-height:54px;font-size:17px}

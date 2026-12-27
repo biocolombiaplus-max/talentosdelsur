@@ -26,6 +26,7 @@
     window.addEventListener('resize', U.debounce(size, 200));
     return {
       size, dirty: () => dirty,
+      async poner(src) { const i = await U.loadImage(src), r = cv.getBoundingClientRect(); x.clearRect(0, 0, cv.width, cv.height); const k = Math.min(r.width * .8 / i.width, r.height * .7 / i.height); x.drawImage(i, (r.width - i.width * k) / 2, (r.height - i.height * k) / 2, i.width * k, i.height * k); dirty = true; hint.style.display = 'none'; box.classList.remove('invalid'); },
       data() { // recorta al trazo y ajusta a 4:1
         if (!dirty) return ''; const w = cv.width, h = cv.height, px = x.getImageData(0, 0, w, h).data; let a = w, b = h, c = 0, d = 0;
         for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) if (px[(j * w + i) * 4 + 3] > 10) { a = Math.min(a, i); c = Math.max(c, i); b = Math.min(b, j); d = Math.max(d, j); }

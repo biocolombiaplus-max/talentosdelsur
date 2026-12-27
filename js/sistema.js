@@ -25,7 +25,7 @@
   App.accesoFamilia = a => {
     const u = App.list('usuarios').find(x => x.rol === 'representante' && a.repEmail && x.email === a.repEmail.toLowerCase());
     if (u) { if ((u.atletas || {})[a.id]) return UI.toast('La familia ya tiene acceso con ' + u.email); return App.userForm(Object.assign({}, u, { atletas: Object.assign({}, u.atletas, { [a.id]: true }) })); }
-    App.userForm(null, { rol: 'representante', nombre: a.repNombre || U.fullName(a), email: a.repEmail || '', atletas: { [a.id]: true } });
+    App.userForm(null, { rol: 'representante', nombre: a.repNombre || U.fullName(a), email: a.repEmail || '', atletas: Object.fromEntries([a].concat(a.repCedula ? App.hermanos(a).filter(h => h.estado === 'activo' && h.repCedula === a.repCedula) : []).map(h => [h.id, true])) });
   };
   App.userForm = (u, pre) => {
     const nuevo = !u; u = u || Object.assign({ rol: 'entrenador', activo: true }, pre || {}); const sel = new Set(Object.keys(u.atletas || {}));
