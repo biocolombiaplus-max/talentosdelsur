@@ -23,6 +23,7 @@
     pen: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     gift: '<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.500a2.500 2.500 0 1 0 0-5C13 2 12 7 12 7z"/>',
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    plan: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M2 9h3v6H2M22 9h-3v6h3"/><circle cx="12" cy="12" r="2.6"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
     wa: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
@@ -63,10 +64,11 @@
     { id: 'documentos', label: 'Documentos', icon: 'doc', mod: 'documentos' },
     { id: 'cartas', get label() { return S.rol === 'representante' ? 'Documentos y firmas' : 'Cartas y firmas'; }, icon: 'pen', mod: 'cartas', menu: true, count: () => App.cartasPorFirmar ? App.cartasPorFirmar().length : 0 },
     { g: 'Deportivo' },
-    { id: 'nutricion', get label() { return S.rol === 'representante' ? 'Crecimiento' : 'Nutrición'; }, icon: 'regla', mod: 'nutricion', menu: () => S.rol === 'representante' || App.can('cobranza') },
+    { id: 'nutricion', get label() { return S.rol === 'representante' ? 'Crecimiento' : 'Nutrición'; }, icon: 'regla', mod: 'nutricion', menu: () => S.rol === 'representante' || App.can('cobranza') || App.can('plan', 'e') },
     { id: 'informes', get label() { return S.rol === 'representante' ? 'Informe mensual' : 'Informes mensuales'; }, icon: 'report', mod: 'informes', menu: true },
     { id: 'torneos', label: 'Torneos', icon: 'trophy', mod: 'torneos', menu: () => App.can('nutricion') && !App.can('cobranza') },
     { id: 'partidos', label: 'Partidos', icon: 'ball', mod: 'partidos' },
+    { id: 'plan', label: 'Plan de entrenamiento', corto: 'Plan', icon: 'plan', mod: 'plan', menu: () => App.can('cobranza') },
     { id: 'entrenamientos', label: 'Entrenamientos', icon: 'train', mod: 'entrenamientos' },
     { id: 'envivo', label: 'Planilla en vivo', icon: 'live', mod: 'envivo' },
     { id: 'estadisticas', label: 'Estadísticas', icon: 'chart', mod: 'estadisticas' },
@@ -184,6 +186,7 @@
       ['atletas', 'cuentas', 'reportesPago', 'nutricion', 'informes', 'cartas'].forEach(k => { S.data[k] = {}; ids.forEach(id => App.unsubs.push(C.db.on(k + '/' + id, v => { if (v) S.data[k][id] = v; else delete S.data[k][id]; rerender(); }))); });
     } else if (App.can('atletas')) { sub('atletas', 'atletas'); if (App.can('nutricion')) sub('nutricion', 'nutricion'); if (App.can('informes')) sub('informes', 'informes'); }
     if (App.can('cobranza')) { ['cuentas', 'reportesPago', 'tarifas', 'adjuntos', 'cobros'].forEach(k => sub(k, k)); sub('movimientos', 'finanzas/movimientos'); }
+    if (App.can('plan')) sub('plan', 'plan');
     if (App.can('nomina')) sub('nomina', 'nomina'); if (App.can('cartas', 'e')) sub('cartas', 'cartas');
     if (App.can('gastos')) { sub('fijos', 'finanzas/fijos'); sub('presupuesto', 'finanzas/presupuesto'); }
     if (App.can('atletas', 'e')) sub('plantel', 'plantel');

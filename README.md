@@ -57,6 +57,15 @@ Registro por categoría con foto de la factura, gastos fijos con aviso, presupue
 
 El perfil Delegada de equipo es una representante que además convoca y arma la alineación de sus categorías. No lee las fichas: usa `plantel/`, un resumen con nombre, camiseta y posición que se actualiza solo cuando la administración abre la app.
 
+## Plan de entrenamiento
+
+Semana, sesión en cancha, ejercicios con pizarra animada, grupos A/B/C e informe por criterios. Contenido del Plan de Microciclo Integrado del club.
+
+- `js/plan-datos.js`: líneas, semáforo táctico, sesiones tipo, ejercicios, criterios y cuentas del informe. Sin pantalla, se prueba con Node. Aquí se cambian los textos y las duraciones del método.
+- `js/pizarra.js`: dibujo, animación y editor de ejercicios. `js/plan.js`, `js/plan-cancha.js` y `js/plan-mas.js`: pantallas.
+- Todo se guarda en `plan/` (`sesiones`, `niveles`, `ejercicios`, `lineas`). Lo editan super, coordinadores y entrenadores; la administración lo ve; las familias y delegadas no tienen acceso.
+- El reloj de la cancha se guarda en el teléfono (`tds_cancha`) hasta cerrar la sesión.
+
 ## Informe mensual
 
 Cada mes el entrenador valora a cada atleta con cinco toques y la app suma asistencia, partidos y crecimiento. El informe sale en PDF para WhatsApp y la familia lo ve en la app cuando se envía o se publica. Las cuentas están en `js/informe-calculo.js`. Para que un partido cuente como jugado hace falta la alineación o la planilla en vivo; con solo la convocatoria dice "Convocado".

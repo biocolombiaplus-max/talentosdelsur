@@ -241,6 +241,29 @@
       const f = ['firmaClub', 'firmaRep', 'firmaAtleta'].map(k => c[k]).filter(Boolean); if (f.length) { P.need(8); P.font(7.8, 0, GREY); P.doc.text(P.doc.splitTextToSize('Firmado en la plataforma del club. ' + f.map(x => x.por + ', ' + U.fdatetime(x.fecha)).join('   |   '), P.CW), P.M, P.y + 2); }
       return c.codigo ? 'Verificación ' + c.codigo : '';
     },
+    /* Hoja de la sesión: bloques y pizarras */
+    sesion(P, a, o) {
+      const d = P.doc, s = o.s, M = P.M, CW = P.CW, hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); P.head('Sesión de entrenamiento', o.cat + '. ' + o.linea.t + '. ' + U.fdate(o.e.fecha, 'long') + (o.e.hora ? ', ' + o.e.hora : '') + (o.e.lugar ? ', ' + o.e.lugar : ''), ['Foco del día', o.foco.t]);
+      d.setFillColor(...hx(o.foco.c)); d.rect(M, P.y, 2, 11, 'F'); P.font(11, 1); d.text(o.tema, M + 5, P.y + 4.4); P.font(9.4, 0, GREY); d.text(o.foco.d, M + 5, P.y + 9.4); P.y += 16; let t = 0;
+      P.tabla([{ t: 'Minuto', w: .8 }, { t: 'Bloque', w: 2.3, b: 1 }, { t: 'Dura', w: .7 }, { t: 'Qué se hace', w: 5 }], s.bloques.map(b => { const r = [t + "'", b.t, b.min + "'", [(b.nota || ''), [].concat(b.ej || []).map(x => (o.ejs.find(e => e.id === x) || {}).t).filter(Boolean).join(', ')].filter(Boolean).join(' ')]; t += b.min; return r; })); P.y += 7;
+      const g = 8, w = (CW - g) / 2, h = w * .6; for (let i = 0; i < o.ejs.length; i += 2) {
+        const par = o.ejs.slice(i, i + 2), tx = par.map(e => { P.font(8.4, 0); return [].concat(e.claves || []).slice(0, 3).flatMap(c => d.splitTextToSize('- ' + c, w)); }), alto = h + 10 + Math.max(...tx.map(l => l.length)) * 3.8; P.need(alto + 4);
+        par.forEach((e, j) => { const X = M + j * (w + g); P.font(10.4, 1); d.text(e.t, X, P.y + 3); d.addImage(o.im[e.id], 'JPEG', X, P.y + 5, w, h); P.font(8.4, 0, GREY); d.text(tx[j], X, P.y + h + 9.4); }); P.y += alto + 4;
+      }
+      return 'Flecha continua: pase. Punteada: carrera. Amarilla: conducción';
+    },
+    /* Informe de entrenamiento por criterios */
+    metodo(P, a, o) {
+      const d = P.doc, R = o.R, D = window.PLAN, M = P.M, CW = P.CW, hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), dc = n => String(n).replace('.', ','), v = (n, u) => n == null ? 'Sin datos' : dc(n) + (u || ''); P.head('Informe de entrenamiento', o.cat + '. ' + D.LINEAS[R.linea].t + '. ' + o.per, ['Sesiones hechas', R.hechas]);
+      d.setFillColor(...INK); d.roundedRect(M, P.y, CW, 20, 3, 3, 'F'); [['Cumplimiento', v(R.cumple, '%')], ['Asistencia', v(R.asis, '%')], ['Minutos', v(R.min)], ['Criterios, de 4', v(R.prom)]].forEach((k, i) => { const X = M + 6 + i * CW / 4; P.font(8.4, 0, [207, 198, 184]); d.text(k[0], X, P.y + 7); P.font(15, 1, WHITE); d.text(String(k[1]), X, P.y + 14.6); }); P.y += 26;
+      const fila = (t, s, p, c, val) => { P.need(9); P.font(9.6, 1); d.text(t, M, P.y + 3.6); if (s) { const w = d.getTextWidth(t); P.font(8.2, 0, GREY); d.text(s, M + w + 2.5, P.y + 3.6); } d.setFillColor(236, 231, 220); d.roundedRect(M + 78, P.y + .8, 80, 3.6, 1, 1, 'F'); if (p > 1.5) { d.setFillColor(...c); d.roundedRect(M + 78, P.y + .8, 80 * p / 100, 3.6, 1, 1, 'F'); } P.font(9.2, 1); d.text(val, M + CW, P.y + 3.8, { align: 'right' }); P.y += 7.4; };
+      if (R.tf) { P.sec('En qué se usó el tiempo'); P.y += 2.5; R.focos.forEach(f => fila(D.FOCOS[f.id].t, D.FOCOS[f.id].s, f.pct, hx(D.FOCOS[f.id].c), f.pct + '%')); P.y += 3; }
+      if (R.prom) { P.sec('Cómo responde el grupo'); P.y += 2.5; R.crit.forEach(c => fila(c.t, '', c.v ? c.v / 4 * 100 : 0, GREEN, c.v ? dc(c.v) + ' de 4' : 'Sin evaluar')); P.y += 3; }
+      if (R.sug.length) { P.sec('Recomendaciones'); P.y += 3; R.sug.forEach(s => { P.font(9, 0); const l = d.splitTextToSize(s[2], CW - 5); P.need(8 + l.length * 4); d.setFillColor(...(s[3] ? hx(D.FOCOS[s[3]].c) : INK)); d.rect(M, P.y, 1.4, 4.4 + l.length * 4, 'F'); P.font(9.8, 1); d.text(s[1], M + 5, P.y + 3.4); P.font(9, 0, GREY); d.text(l, M + 5, P.y + 7.6); P.y += 8.4 + l.length * 4; }); P.y += 1; }
+      const h = R.l.filter(x => x.hecha); P.sec('Sesiones', 24); P.tabla([{ t: 'Fecha', w: 1.2 }, { t: 'Tema', w: 2.6, b: 1 }, { t: 'Foco', w: 1.8 }, { t: 'Min', w: .7, r: 1 }, { t: 'Asistieron', w: 1.1, r: 1 }, { t: 'Criterios', w: 1, r: 1 }], h.map(x => { const c = Object.values((x.s || {}).crit || {}).filter(Boolean); return [U.fdate(x.e.fecha, 'short'), x.e.tema || 'Entrenamiento', x.s ? D.FOCOS[x.s.foco].t : 'Sin plan', x.min, x.vino || '', c.length ? dc(Math.round(c.reduce((q, y) => q + +y, 0) / c.length * 10) / 10) : '']; }), 'Sin sesiones'); P.y += 6;
+      if (R.rot.l.length) { P.sec('Tiempo de juego en partidos', 24); P.tabla([{ t: 'Jugador', w: 3, b: 1 }, { t: 'Minutos', w: 1, r: 1 }, { t: 'Del tiempo posible', w: 1.4, r: 1 }], R.rot.l.map(x => [o.corto(x.a), x.min, x.pct + '%'])); }
+      return 'Preparado por ' + o.por + '. Uso interno del cuerpo técnico';
+    },
     /* Informe mensual: una página que se entiende de un vistazo */
     informe(P, a, o) {
       const d = P.doc, x = o.d, A = x.A, G = x.P, M = P.M, CW = P.CW, cut = (t, w) => { t = String(t); if (d.getTextWidth(t) <= w) return t; while (t.length > 3 && d.getTextWidth(t + '…') > w) t = t.slice(0, -1); return t.trim() + '…'; }, T = (t, X, Y, s, b, c, al) => { P.font(s, b, c); d.text(String(t), X, Y, al ? { align: al } : {}); }, n1 = n => Number(n).toLocaleString(CFG.LOCALE, { maximumFractionDigits: 1 }), CREMA = [207, 198, 184], AMA = [250, 230, 26], tit = (t, X, w) => { T(t, X, P.y + 4, 11.5, 1); d.setDrawColor(...LINE); d.setLineWidth(0.3); d.line(X, P.y + 6.6, X + w, P.y + 6.6); };

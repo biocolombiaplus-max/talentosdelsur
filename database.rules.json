@@ -150,6 +150,10 @@
         ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)"
       }
     },
+    "plan": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador'))",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador'))"
+    },
     "informes": {
       ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador'))",
       "$id": {

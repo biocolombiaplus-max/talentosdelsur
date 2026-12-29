@@ -145,11 +145,11 @@
   };
   // 'e' = editar, 'v' = ver, ausente = sin acceso
   const PERMS = {
-    super:         { nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', usuarios: 'e', config: 'e', patrocinadores: 'e', convocar: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
-    admin:         { nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'v', entrenamientos: 'v', estadisticas: 'v', config: 'e', patrocinadores: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
-    deportivo:     { nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
-    planificacion: { dashboard: 'v', partidos: 'e', entrenamientos: 'e', patrocinadores: 'v', perfil: 'v' },
-    entrenador:    { nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'v', partidos: 'v', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'v', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
+    super:         { plan: 'e', nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', usuarios: 'e', config: 'e', patrocinadores: 'e', convocar: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
+    admin:         { plan: 'v', nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'v', entrenamientos: 'v', estadisticas: 'v', config: 'e', patrocinadores: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
+    deportivo:     { plan: 'e', nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
+    planificacion: { plan: 'e', dashboard: 'v', partidos: 'e', entrenamientos: 'e', patrocinadores: 'v', perfil: 'v' },
+    entrenador:    { plan: 'e', nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'v', partidos: 'v', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'v', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
     representante: { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', informes: 'v', cartas: 'v', perfil: 'v' },
     delegada:      { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', convocar: 'e', informes: 'v', cartas: 'v', perfil: 'v' }
   };
@@ -296,6 +296,7 @@
         if (window.demoAdmin && window.NOMINA && !LocalDB._read('config/publico/adminDemo')) window.demoAdmin(LocalDB, U, LocalAuth, C);
         if (window.demoInformes && !LocalDB._read('config/publico/informeDemo')) window.demoInformes(LocalDB, U, C);
         if (window.demoAdmin && !LocalDB._read('config/publico/bonoDemo')) { if (!LocalDB._read('nomina/conceptos')) LocalDB._write('nomina/conceptos', { cd1: { t: 'Transporte', clase: 'bono', forma: 'fijo', valor: 10, cuando: 'cada', para: 'todos', salarial: false, prorratea: true, pausado: false, orden: 1 }, cd2: { t: 'Partido dirigido', clase: 'bono', forma: 'unidad', valor: 5, unidad: 'partido', cuando: 'cada', para: 'cargos', cargos: ['Entrenador', 'Entrenador de porteros'], salarial: true, prorratea: false, pausado: false, orden: 2 }, cd3: { t: 'Seguro médico', clase: 'descuento', forma: 'fijo', valor: 8, cuando: 'q2', para: 'personas', personas: ['e4', 'e6'], salarial: false, prorratea: false, pausado: false, orden: 3 } }); LocalDB._write('config/publico/bonoDemo', true); LocalDB._save(); }
+        if (window.demoPlan && window.PLAN && !LocalDB._read('config/publico/planDemo')) window.demoPlan(LocalDB, U, C);
         if (window.demoCartas && !LocalDB._read('config/publico/cartaDemo')) window.demoCartas(LocalDB, U, C);
         LocalAuth.init();
         C.db = LocalDB; C.auth = LocalAuth;
