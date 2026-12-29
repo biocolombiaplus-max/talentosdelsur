@@ -62,7 +62,7 @@
       /* Firmas: [{img, nombre, rol}] */
       firmas(fs, alto = 20) {
         P.need(alto + 10); const g = 8, w = (CW - g * (fs.length - 1)) / fs.length;
-        fs.forEach((f, i) => { const x = M + i * (w + g); if (f.img) try { const iw = Math.min(w, (alto - 3) * 3.69); doc.addImage(f.img, 'PNG', x + (w - iw) / 2, P.y + 1, iw, iw / 3.69); } catch (e) { } doc.setDrawColor(...INK); doc.setLineWidth(0.3); doc.line(x, P.y + alto, x + w, P.y + alto); P.font(8.4, 1); doc.text(doc.splitTextToSize(f.nombre || ' ', w), x + w / 2, P.y + alto + 4, { align: 'center' }); P.font(7.8, 0, GREY); doc.text(f.rol, x + w / 2, P.y + alto + (doc.splitTextToSize(f.nombre || ' ', w).length > 1 ? 11 : 8), { align: 'center' }); });
+        fs.forEach((f, i) => { const x = M + i * (w + g); if (f.img) try { const iw = Math.min(w, (alto - 3) * 3.69); doc.addImage(f.img, 'PNG', x + (w - iw) / 2, P.y + 1, iw, iw / 3.69); } catch (e) { } doc.setDrawColor(...INK); doc.setLineWidth(0.3); doc.line(x, P.y + alto, x + w, P.y + alto); P.font(8.4, 1); const nl = doc.splitTextToSize(f.nombre || ' ', w); doc.text(nl, x + w / 2, P.y + alto + 4, { align: 'center' }); P.font(7.8, 0, GREY); doc.text(f.rol, x + w / 2, P.y + alto + (nl.length > 1 ? 11.4 : 8), { align: 'center' }); });
         P.y += alto + 13;
       },
       tabla(cols, rows, vacio) {
@@ -77,7 +77,7 @@
       pie(extra) {
         const n = doc.getNumberOfPages();
         for (let i = 1; i <= n; i++) {
-          doc.setPage(i); P.tri(H - 18, 0.8); P.font(7.8, 0, GREY); doc.text(CL.telefonos + '   |   ' + CL.redes + '   |   ' + CL.email, M, H - 13); doc.text((extra ? extra + '   |   ' : '') + 'Generado el ' + U.fdatetime(Date.now()), M, H - 9); doc.text('Página ' + i + ' de ' + n, W - M, H - 9, { align: 'right' });
+          doc.setPage(i); P.tri(H - 18, 0.8); P.font(7.8, 0, GREY); doc.text(CL.telefonos + '   |   ' + CL.redes + '   |   ' + CL.email, M, H - 13); { const gen = 'Generado el ' + U.fdatetime(Date.now()), t = (extra ? extra + '   |   ' : '') + gen, cabe = doc.getTextWidth(t) < CW - 24; if (!cabe) doc.text(gen, W - M, H - 13, { align: 'right' }); doc.text(cabe ? t : extra, M, H - 9); } doc.text('Página ' + i + ' de ' + n, W - M, H - 9, { align: 'right' });
           if (!C.HAS_FB) { doc.setGState(new doc.GState({ opacity: 0.1 })); P.font(64, 1, RED); doc.text('PRUEBA', W / 2, H / 2 + 30, { align: 'center', angle: 35 }); doc.setGState(new doc.GState({ opacity: 1 })); }
         }
         return doc;
@@ -87,6 +87,8 @@
   }
   const club = o => { const p = o.priv || {}; return { director: { img: p.firmaDirector, nombre: CL.director, rol: CL.cargoDirector }, presi: p }; };
   const hoy = ts => { const d = ts ? new Date(ts) : new Date(); return d.getDate() + ' de ' + U.MESES[d.getMonth()].toLowerCase() + ' de ' + d.getFullYear(); };
+
+  const fr = (o, k) => ((o.c || {})[k] || {}).img, firC = o => { const f = (o.c || {}).firmaClub; return f ? { img: f.img, nombre: f.por, rol: f.rol } : { nombre: CL.director, rol: CL.cargoDirector }; };
 
   const DOCS = {
     /* Todos los datos del formulario. Lo que la familia no llenó sale como “No indicado” */
@@ -164,7 +166,7 @@
       P.y += 7; P.font(11.5, 1); P.doc.text('Cláusulas del convenio', P.M, P.y); P.y += 3.4;
       C.LEGAL.CONVENIO(pct).forEach((t, i) => { P.need(12); P.font(10, 1, RED); P.doc.text((i + 1) + '.', P.M, P.y + 3.5); P.para(t, { size: 10, lh: 4.8, ind: 7 }); P.y += 1.9; });
       P.y += 3; P.need(38); P.font(10, 0); P.doc.text('Fecha: ' + hoy(), P.M, P.y); P.y += 3;
-      P.firmas([{ nombre: CL.presidente, rol: 'El Club (firma y sello)' }, { nombre: U.fullName(a), rol: 'El jugador' }].concat(ad ? [] : [{ nombre: a.repNombre, rol: 'El representante legal' }], [{ nombre: 'Asociación Zulia', rol: 'Firma y sello' }]), 22);
+      P.firmas([{ img: fr(o, 'firmaClub'), nombre: CL.presidente, rol: 'El Club (firma y sello)' }, { img: fr(o, 'firmaAtleta'), nombre: U.fullName(a), rol: 'El jugador' }].concat(ad ? [] : [{ img: fr(o, 'firmaRep'), nombre: a.repNombre, rol: 'El representante legal' }], [{ nombre: 'Asociación Zulia', rol: 'Firma y sello' }]), 22);
     },
     convenio50(P, a, o) { return DOCS.convenio(P, a, o, 50); },
     convenio100(P, a, o) { return DOCS.convenio(P, a, o, 100); },
@@ -178,10 +180,10 @@
       P.doc.setDrawColor(...INK); P.doc.line(x, P.y + 20, x + 84, P.y + 20); P.font(11, 1); P.doc.text(CL.director, P.W / 2, P.y + 25.5, { align: 'center' }); P.font(9.5, 0, GREY); P.doc.text(CL.cargoDirector, P.W / 2, P.y + 30, { align: 'center' }); P.y += 40;
       return 'Verificación ' + (o.codigo || '');
     },
-    normas(P, a) {
+    normas(P, a, o) {
       const N = C.LEGAL.NORMAS; P.head('Normas de entrenamiento', 'Vigentes desde el ' + N.vigencia, ['Temporada', T]); P.y += 2;
       [['Los alumnos deben', N.alumnos], ['Los padres y representantes deben', N.padres]].forEach(([t, l]) => { P.sec(t); P.y += 3; l.forEach((x, i) => { P.need(10); P.font(9.8, 1, RED); P.doc.text((i + 1) + '.', P.M, P.y + 3.4); P.para(x, { size: 9.8, lh: 4.6, ind: 7 }); P.y += 1.6; }); P.y += 2; });
-      P.y += 2; P.firmas(a ? [{ nombre: CL.director, rol: CL.cargoDirector }, { nombre: U.fullName(a), rol: 'Alumno' }, { nombre: a.repNombre || U.fullName(a), rol: 'Representante' }] : [{ nombre: CL.director, rol: CL.cargoDirector }], 15);
+      P.y += 2; P.firmas(a ? [firC(o), { img: fr(o, 'firmaAtleta'), nombre: U.fullName(a), rol: 'Alumno' }].concat(U.age(a.fechaNacimiento) >= 18 ? [] : [{ img: fr(o, 'firmaRep'), nombre: a.repNombre, rol: 'Representante' }]) : [{ nombre: CL.director, rol: CL.cargoDirector }], 15);
     },
     estado(P, a, o) {
       const e = C.estadoCuenta(o.cta); const pf = CFG.PERFILES[e.perfil];
@@ -211,8 +213,8 @@
       P.y += 5; P.need(24); P.doc.setFillColor(...SOFT); P.doc.roundedRect(P.M, P.y, P.CW, 21, 3, 3, 'F'); P.font(9.5, 0, GREY); P.doc.text('Neto recibido', P.M + 6, P.y + 7.5); P.font(22, 1, GREEN); P.doc.text('Bs. ' + bs(r.netoBs), P.M + 6, P.y + 16.5); P.font(9.5, 0, GREY); P.doc.text('Equivale a', P.W - P.M - 6, P.y + 7.5, { align: 'right' }); P.font(14, 1); P.doc.text(U.money(r.netoUsd) + ' ' + CFG.MONEDA.codigo, P.W - P.M - 6, P.y + 15.5, { align: 'right' }); P.y += 25;
       P.row([['Fecha del pago', U.fdate(g.fecha)], ['Medio de pago', g.metodo], ['Referencia', g.referencia || 'No aplica'], ['Registrado por', g.por]]);
       if (pat.length) { P.y += 4; P.need(12); P.font(8.4, 1); P.doc.text('Aportes que paga el club, no se te descuentan', P.M, P.y + 3); P.font(8.4, 0, GREY); const l = P.doc.splitTextToSize(pat.map(i => i.t + ' Bs. ' + bs(i.bs)).join('.  ') + '.', P.CW); P.doc.text(l, P.M, P.y + 7.4); P.y += 7 + l.length * 4; }
-      P.y += 5; P.firmas([{ img: (o.priv || {}).firmaDirector, nombre: CL.director, rol: CL.cargoDirector }, { nombre: p.nombre, rol: 'Recibí conforme. C.I. ' + (p.cedula || '') }], 18);
-      if (lab) { P.need(8); P.font(7.8, 0, GREY); P.doc.text('Recibo emitido según el artículo 106 de la Ley Orgánica del Trabajo, los Trabajadores y las Trabajadoras.', P.M, P.y); P.y += 4; }
+      P.y += 2; P.firmas([{ img: (o.priv || {}).firmaDirector, nombre: CL.director, rol: CL.cargoDirector }, { img: (g.firma || {}).img, nombre: p.nombre, rol: 'Recibí conforme. C.I. ' + (p.cedula || '') }], 16);
+      if (lab) { P.y -= 1; P.need(2); P.font(7.8, 0, GREY); P.doc.text('Recibo emitido según el artículo 106 de la Ley Orgánica del Trabajo, los Trabajadores y las Trabajadoras.', P.M, P.y); P.y += 4; }
     },
     planillaNomina(P, a, o) {
       const v = o.v, bs = n => (+n || 0).toLocaleString(CFG.LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); P.head('Planilla de nómina', o.titulo + '. Del ' + U.fdate(v.per.desde) + ' al ' + U.fdate(v.per.hasta), ['Neto a pagar', U.money(v.neto)]);
@@ -229,6 +231,43 @@
       const g = o.g; P.head('Informe de gastos', U.ymLabel(o.mes), ['Total del mes', U.money(g.total)]); P.row([['Ingresos del mes', U.money(g.ingresos)], ['Gastos del mes', U.money(g.total)], ['Resultado', (g.ingresos - g.total < 0 ? '-' : '') + U.money(Math.abs(U.r2(g.ingresos - g.total)))], ['Gastos del mes anterior', U.money(g.antes)]]);
       P.y += 5; P.tabla([{ t: 'Por categoría', w: 2.4, b: 1 }, { t: 'Gastado', w: 1, r: 1, b: 1 }, { t: 'Parte del total', w: 1, r: 1 }, { t: 'Presupuesto', w: 1, r: 1 }], g.cats.filter(c => c.v || c.pres).map(c => [c.t, U.money(c.v), g.total ? Math.round(c.v / g.total * 100) + '%' : '', c.pres ? U.money(c.pres) : 'Sin definir']));
       P.y += 5; P.tabla([{ t: 'Fecha', w: .9 }, { t: 'Gasto', w: 2.7 }, { t: 'Categoría', w: 1.4 }, { t: 'Medio y soporte', w: 1.7 }, { t: 'USD', w: .8, r: 1, b: 1 }], g.lista.map(x => [U.fdate(x.fecha), [x.detalle || x.concepto, x.proveedor].filter(Boolean).join('. '), o.nombreCat(x), [x.metodo, x.factura && 'factura ' + x.factura, x.referencia && 'ref. ' + x.referencia].filter(Boolean).join(', '), U.money(x.monto)])); P.y += 12; P.firmas([{ nombre: o.por, rol: 'Administración' }, { img: (o.priv || {}).firmaDirector, nombre: CL.director, rol: CL.cargoDirector }], 18);
+    },
+    /* Cartas: colegio, constancia, viaje y libre. Sin firma queda la línea para firmar en papel */
+    carta(P, a, o) {
+      const c = o.c, t = o.t, ad = U.age(a.fechaNacimiento) >= 18, quien = window.CARTAS.firman(c, a); P.head(t.titulo, 'Maracaibo, ' + hoy(c.creado), c.num ? ['Carta N.°', c.num] : null); P.y += 6;
+      if (t.para.length) { P.font(11, 1); P.doc.text(t.para[0], P.M, P.y); if (t.para[1]) P.doc.text(P.doc.splitTextToSize(t.para[1], P.CW), P.M, P.y + 5.6); P.y += t.para[1] ? 14.5 : 9; }
+      t.parrafos.forEach(x => { P.para(x, { size: 11.5, lh: 6.5 }); P.y += 4; }); if (c.tipo === 'excusa') { P.para('Contacto del club: ' + CL.telefonos + '.', { size: 11.5, lh: 6.5 }); } P.y += 12;
+      P.firmas([firC(o)].concat(quien.includes('rep') ? [{ img: fr(o, 'firmaRep'), nombre: a.repNombre, rol: 'Representante (' + (a.repParentesco || 'legal').toLowerCase() + '). C.I. ' + ci(a.repCedula) }] : quien.includes('atleta') ? [{ img: fr(o, 'firmaAtleta'), nombre: U.fullName(a), rol: 'Atleta. ' + docId(a) }] : []), 24);
+      const f = ['firmaClub', 'firmaRep', 'firmaAtleta'].map(k => c[k]).filter(Boolean); if (f.length) { P.need(8); P.font(7.8, 0, GREY); P.doc.text(P.doc.splitTextToSize('Firmado en la plataforma del club. ' + f.map(x => x.por + ', ' + U.fdatetime(x.fecha)).join('   |   '), P.CW), P.M, P.y + 2); }
+      return c.codigo ? 'Verificación ' + c.codigo : '';
+    },
+    /* Informe mensual: una página que se entiende de un vistazo */
+    informe(P, a, o) {
+      const d = P.doc, x = o.d, A = x.A, G = x.P, M = P.M, CW = P.CW, cut = (t, w) => { t = String(t); if (d.getTextWidth(t) <= w) return t; while (t.length > 3 && d.getTextWidth(t + '…') > w) t = t.slice(0, -1); return t.trim() + '…'; }, T = (t, X, Y, s, b, c, al) => { P.font(s, b, c); d.text(String(t), X, Y, al ? { align: al } : {}); }, n1 = n => Number(n).toLocaleString(CFG.LOCALE, { maximumFractionDigits: 1 }), CREMA = [207, 198, 184], AMA = [250, 230, 26], tit = (t, X, w) => { T(t, X, P.y + 4, 11.5, 1); d.setDrawColor(...LINE); d.setLineWidth(0.3); d.line(X, P.y + 6.6, X + w, P.y + 6.6); };
+      P.head('Informe mensual', U.ymLabel(x.ym), ['Categoría', o.cat.split(' · ').pop()]);
+      /* Franja principal */
+      let y = P.y - 1; d.setFillColor(...INK); d.roundedRect(M, y, CW, 33, 3, 3, 'F'); let tx = M + 6; if (a.foto) try { d.addImage(a.foto, 'JPEG', M + 4, y + 4, 20.9, 25); tx = M + 30; } catch (e) { }
+      const w1 = CW - (tx - M) - (A.pct == null ? 6 : 36); T(cut(U.fullName(a), w1), tx, y + 9, 10, 0, CREMA); P.font(18, 1, WHITE); d.text(cut(x.titulo, w1), tx, y + 17); P.font(10, 0, CREMA); d.text(d.splitTextToSize(x.frase, w1).slice(0, 2), tx, y + 23.5);
+      if (A.pct != null) { const cx = M + CW - 18, cy = y + 14.5, r = 9.5, arco = (p, c) => { d.setDrawColor(...c); d.setLineWidth(3); const n = Math.max(1, Math.round(p * 120)); for (let i = 0; i < n; i++) { const q = k => -Math.PI / 2 + (k > i && i < n - 1 ? k + .35 : k) / 120 * 2 * Math.PI; d.line(cx + r * Math.cos(q(i)), cy + r * Math.sin(q(i)), cx + r * Math.cos(q(i + 1)), cy + r * Math.sin(q(i + 1))); } }; d.setLineCap('butt'); arco(1, [74, 67, 56]); if (A.pct) arco(A.pct / 100, AMA); T(A.pct + '%', cx, cy + 1.8, 13, 1, WHITE, 'center'); T('de asistencia', cx, y + 30, 8, 0, CREMA, 'center'); }
+      P.y = y + 37;
+      /* Logros */
+      if (x.logros.length) { const n = x.logros.length, g = 3, w = (CW - g * (n - 1)) / n; x.logros.forEach((l, i) => { const X = M + i * (w + g); d.setFillColor(255, 249, 200); d.roundedRect(X, P.y, w, 14, 2, 2, 'F'); d.setFillColor(...AMA); d.rect(X, P.y + 2, 1.4, 10, 'F'); P.font(9.6, 1); d.text(cut(l[1], w - 6), X + 4, P.y + 6); P.font(7.8, 0, GREY); d.text(cut(l[2], w - 6), X + 4, P.y + 10.6); }); P.y += 18.5; }
+      /* Entrenamientos y partidos */
+      const g = 8, w = (CW - g) / 2, X2 = M + w + g, y0 = P.y; tit('Entrenamientos', M, w); T(A.total ? A.vino + ' de ' + A.total : '', M + w, y0 + 4, 9.5, 1, GREEN, 'right'); let yi = y0 + 10;
+      if (A.total) { const por = 8, c = (w - 1) / por; A.l.slice(0, 24).forEach((s, i) => { const X = M + (i % por) * c + c / 2, Y = yi + Math.floor(i / por) * 13 + 4.4; if (s.vino) { d.setFillColor(...GREEN); d.circle(X, Y, 3.9, 'F'); } else { d.setDrawColor(150, 141, 127); d.setLineWidth(0.4); d.circle(X, Y, 3.7, 'S'); } T(+s.fecha.slice(8), X, Y + 1.2, 8.6, 1, s.vino ? WHITE : GREY, 'center'); T(U.DIAS[U.parseDate(s.fecha).getDay()].slice(0, 3), X, Y + 7, 6.6, 0, GREY, 'center'); }); yi += Math.ceil(Math.min(24, A.total) / por) * 13; T('Verde: vino.  Círculo vacío: faltó.' + (x.ant.pct != null ? '  Mes anterior: ' + x.ant.pct + '%.' : ''), M, yi + 1.6, 7.6, 0, GREY); yi += 5; } else { T('No se pasó asistencia este mes.', M, yi + 3, 9, 0, GREY); yi += 8; }
+      P.y = y0; tit('Partidos', X2, w); T(G.grupo ? 'Jugó ' + G.jugo + ' de ' + G.grupo : '', X2 + w, y0 + 4, 9.5, 1, GREEN, 'right'); let yd = y0 + 9;
+      G.l.slice(-5).forEach(p => { const c = p.gf > p.gc ? GREEN : p.gf < p.gc ? [150, 141, 127] : [138, 109, 0]; d.setFillColor(...c); d.roundedRect(X2, yd, 12.5, 7, 1.4, 1.4, 'F'); T(p.gf + ' - ' + p.gc, X2 + 6.25, yd + 4.9, 9, 1, WHITE, 'center'); P.font(9, 1); d.text(cut(p.rival, w - 16), X2 + 15, yd + 3); P.font(7.8, 0, GREY); d.text(cut([U.fdate(p.fecha, 'short') + ', ' + p.modo.toLowerCase(), p.g ? p.g + (p.g > 1 ? ' goles' : ' gol') : '', p.as ? p.as + ' pase' + (p.as > 1 ? 's' : '') + ' de gol' : '', p.mvp ? 'figura' : ''].filter(Boolean).join(', '), w - 16), X2 + 15, yd + 6.6); yd += 9.6; }); if (!G.l.length) { T('Su grupo no jugó partidos este mes.', X2, yd + 4, 9, 0, GREY); yd += 8; }
+      P.y = Math.max(yi, yd) + 4;
+      /* Valoración y crecimiento */
+      const y1 = P.y; let ya = y1, yb = y1; if (x.val.length) { tit('Cómo lo ve su entrenador', M, w); ya = y1 + 10; x.val.forEach(v => { T(v.t, M, ya + 3.4, 9, 1); for (let k = 0; k < 4; k++) { d.setFillColor(...(k < v.n ? GREEN : [228, 222, 210])); d.rect(M + 41 + k * 6.6, ya + 0.6, 5.8, 3.2, 'F'); } T(window.INFORME.NIVEL[v.n], M + w, ya + 3.4, 8.2, 0, GREY, 'right'); ya += 6.6; }); }
+      const Xn = x.val.length ? X2 : M, wn = x.val.length ? w : CW; P.y = y1; tit('Crecimiento y nutrición', Xn, wn); yb = y1 + 10;
+      if (x.u) { const e = x.u, col = { ok: GREEN, ojo: [138, 109, 0], alto: RED }[e.estado.nivel], df = (k, un) => { if (!x.pv) return ''; const q = e[k] - x.pv[k]; return Math.abs(q) < .05 ? 'igual' : (q > 0 ? '+' : '-') + n1(Math.abs(q)) + un; }; P.font(11, 1, col); d.text(cut(e.estado.familia, wn), Xn, yb + 3.4); [['Peso', n1(e.peso) + ' kg', df('peso', ' kg')], ['Estatura', n1(e.estatura) + ' cm', df('estatura', ' cm')], ['IMC', n1(e.imc), '']].forEach((c, i) => { const X = Xn + i * wn / 3; T(c[0], X, yb + 9.6, 7.8, 0, GREY); T(c[1], X, yb + 14.6, 11, 1); T(c[2], X, yb + 18.4, 7.6, 0, GREY); }); const R = window.CRECE.recomendar(e, []); P.font(8.2, 0, INK); const l = d.splitTextToSize(e.estado.nivel === 'ok' ? 'En casa: ' + R.casa[0][1] : R.consulta, wn).slice(0, 3); d.text(l, Xn, yb + 23.6); yb += 23 + l.length * 3.7; } else { T('No se midió este mes.', Xn, yb + 3, 9, 0, GREY); yb += 8; }
+      P.y = Math.max(ya, yb) + 4;
+      /* Mensaje, meta y agenda */
+      if (x.nota) { P.font(10, 0); const l = d.splitTextToSize(x.nota, CW - 12), h = l.length * 4.8 + 12; P.need(h); d.setFillColor(...SOFT); d.roundedRect(M, P.y, CW, h, 2.5, 2.5, 'F'); d.text(l, M + 6, P.y + 7); T(x.autor + ', entrenador(a)', M + 6, P.y + h - 3.4, 8.2, 1, GREY); P.y += h + 4; }
+      P.font(11.5, 1); const ml = d.splitTextToSize(x.meta, CW - 12), mh = ml.length * 5 + 10.5; P.need(mh); d.setFillColor(...GREEN); d.roundedRect(M, P.y, CW, mh, 2.5, 2.5, 'F'); T('Meta para el próximo mes', M + 6, P.y + 6, 8.4, 0, [214, 238, 221]); P.font(11.5, 1, WHITE); d.text(ml, M + 6, P.y + 11.6); P.y += mh + 5;
+      if (o.evs.length && P.y + 16 < P.fin) { tit('Lo que viene', M, CW); P.y += 11.4; o.evs.forEach((e, i) => { const X = M + i * CW / 3, W3 = CW / 3 - 4; P.font(9, 1); d.text(cut(e._t === 'entreno' ? e.tema || 'Entrenamiento' : 'Partido contra ' + e.rival, W3), X, P.y); P.font(7.8, 0, GREY); d.text(cut(U.DIAS[U.parseDate(e.fecha).getDay()] + ' ' + U.fdate(e.fecha, 'short') + ', ' + (e.hora || ''), W3), X, P.y + 4); }); P.y += 6; }
+      return 'La valoración nutricional es una orientación con las curvas de la OMS y no reemplaza al pediatra';
     }
   };
   async function blob(tipo, a, o = {}) { await load(); const P = lienzo(); const extra = DOCS[tipo](P, a, o); return P.pie(extra).output('blob'); }

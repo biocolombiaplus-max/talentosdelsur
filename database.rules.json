@@ -149,6 +149,34 @@
       "$cat": {
         ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)"
       }
+    },
+    "informes": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador'))",
+      "$id": {
+        ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('atletas').child($id).val() == true)",
+        "$ym": {
+          ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador'))",
+          ".validate": "$ym.matches(/^[0-9]{4}-[0-9]{2}$/)"
+        }
+      }
+    },
+    "cartas": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
+      "$id": {
+        ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('atletas').child($id).val() == true)",
+        "$carta": {
+          ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('atletas').child($id).val() == true && !data.exists() && newData.hasChildren(['tipo','datos','creado']) && !newData.hasChild('firmaClub') && !newData.hasChild('num') && !newData.hasChild('codigo'))",
+          "firmaRep": {
+            ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('atletas').child($id).val() == true && data.parent().child('tipo').exists() && !data.parent().child('anulada').exists() && !data.exists() && newData.exists())",
+            ".validate": "newData.child('img').isString() && newData.child('img').val().beginsWith('data:image/png') && newData.child('img').val().length < 250000"
+          },
+          "firmaAtleta": {
+            ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('atletas').child($id).val() == true && data.parent().child('tipo').exists() && !data.parent().child('anulada').exists() && !data.exists() && newData.exists())",
+            ".validate": "newData.child('img').isString() && newData.child('img').val().beginsWith('data:image/png') && newData.child('img').val().length < 250000"
+          }
+        }
+      }
     }
   }
 }

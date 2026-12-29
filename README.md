@@ -55,5 +55,18 @@ Registro por categoría con foto de la factura, gastos fijos con aviso, presupue
 
 El perfil Delegada de equipo es una representante que además convoca y arma la alineación de sus categorías. No lee las fichas: usa `plantel/`, un resumen con nombre, camiseta y posición que se actualiza solo cuando la administración abre la app.
 
+## Informe mensual
+
+Cada mes el entrenador valora a cada atleta con cinco toques y la app suma asistencia, partidos y crecimiento. El informe sale en PDF para WhatsApp y la familia lo ve en la app cuando se envía o se publica. Las cuentas están en `js/informe-calculo.js`. Para que un partido cuente como jugado hace falta la alineación o la planilla en vivo; con solo la convocatoria dice "Convocado".
+
+## Cartas y firmas
+
+Excusas para escuela, liceo o universidad, constancias, autorizaciones de viaje, normas, convenios y cartas libres. El club firma, la familia firma desde su teléfono y el PDF sale con las dos firmas. Desde un partido se crean las excusas de todos los convocados de una vez.
+
+- En todos los recuadros se puede firmar con el dedo o subir una foto de la firma; la app quita el papel y las sombras.
+- La administración puede guardar las firmas de dirección y presidencia y usarlas con un toque. En cada carta queda quién la puso.
+- Es una firma electrónica simple, sin certificado. **La persona abogada del club debe confirmar qué documentos la aceptan.** La autorización de viaje es para dentro del país.
+- Los textos están en `js/cartas-texto.js`.
+
 ## Adaptarla a otro club
 Cambia `js/config.js` (nombre, contactos, categorías, perfiles, Firebase), `js/legal.js` (normas y convenios), `assets/` (escudo e íconos), los colores en `css/` y los textos fijos de `registro.html`, `app.html`, `index.html` y `manifest.json`. Cada club usa su propio proyecto de Firebase.

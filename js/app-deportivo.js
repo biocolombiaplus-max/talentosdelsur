@@ -34,7 +34,7 @@
         $('[data-cat]', el).onchange = e => { ui.cat = e.target.value; draw(); };
         $$('[data-act]', el).forEach(b => b.onclick = e => {
           e.stopPropagation(); const p = Object.assign({ id: b.dataset.id }, S.data.partidos[b.dataset.id]);
-          ({ edit: () => App.partidoForm(p), live: () => App.go('envivo/' + p.id), conv: () => convocatoria(p), alin: () => App.alineacion(p), del: () => del(p), share: () => shareResult(p) })[b.dataset.act]();
+          ({ edit: () => App.partidoForm(p), live: () => App.go('envivo/' + p.id), conv: () => convocatoria(p), alin: () => App.alineacion(p), excusas: () => App.nuevaCarta('excusa', Object.keys(p.convocados || {}).filter(id => App.atleta(id)), { partidoId: p.id }), del: () => del(p), share: () => shareResult(p) })[b.dataset.act]();
         });
       };
       function card(p) {
@@ -46,7 +46,7 @@
           (goles.length ? '<div class="mt-s" style="font-size:12.5px">Goles: ' + goles.map(g => esc(g.jugador) + " " + g.minuto + "'").join(' · ') + '</div>' : '') + '</div>' +
           '<div class="row-wrap mt">' + (nConv ? '<span class="badge b-cyan">' + nConv + ' convocados</span>' : '') + (p.mvp ? '<span class="badge b-gold">Figura: ' + esc(p.mvp) + '</span>' : '') + '<span class="grow"></span>' +
           (App.can('envivo', 'e') ? '<button class="btn btn-' + (fin ? 'ghost' : 'primary') + ' btn-sm" data-act="live" data-id="' + p.id + '">' + ico('live', 'width:15px') + (fin ? ' Planilla' : ' En vivo') + '</button>' : '') +
-          (App.puedeConvocar(p) && !fin ? '<button class="btn btn-' + (App.esDelegada() && !nConv ? 'primary' : 'ghost') + ' btn-sm" data-act="conv" data-id="' + p.id + '">Convocatoria</button>' + (nConv ? '<button class="btn btn-ghost btn-sm" data-act="alin" data-id="' + p.id + '">Alineación</button>' : '') : '') + (App.can('partidos', 'e') ? '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + p.id + '">Editar</button>' : '') +
+          (App.can('cartas', 'e') && nConv ? '<button class="btn btn-ghost btn-sm" data-act="excusas" data-id="' + p.id + '">Excusas para estudios</button>' : '') + (App.puedeConvocar(p) && !fin ? '<button class="btn btn-' + (App.esDelegada() && !nConv ? 'primary' : 'ghost') + ' btn-sm" data-act="conv" data-id="' + p.id + '">Convocatoria</button>' + (nConv ? '<button class="btn btn-ghost btn-sm" data-act="alin" data-id="' + p.id + '">Alineación</button>' : '') : '') + (App.can('partidos', 'e') ? '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + p.id + '">Editar</button>' : '') +
           (fin ? '<button class="btn btn-wa btn-sm" data-act="share" data-id="' + p.id + '">' + ico('wa', 'width:15px') + '</button>' : '') +
           (App.can('partidos', 'e') ? '<button class="icon-btn" aria-label="Eliminar partido" data-act="del" data-id="' + p.id + '">✕</button>' : '') + '</div></div>';
       }

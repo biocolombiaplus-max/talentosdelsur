@@ -28,6 +28,7 @@
     wa: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
     menu: '<path d="M3 12h18M3 6h18M3 18h18"/>',
     team: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.500c.5-1.700 1.700-2.500 3.200-2.500s2.700.8 3.200 2.500M15 9.500h3M15 13.500h3"/>',
+    report: '<path d="M9 4h6v3H9zM15 5.500h3a1 1 0 0 1 1 1V21a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6.500a1 1 0 0 1 1-1h3"/><path d="m9 14.500 2.200 2.200L15.500 12"/>',
     receipt: '<path d="M5 2v20l2.500-1.500L10 22l2-1.500L14 22l2.500-1.500L19 22V2l-2.500 1.500L14 2l-2 1.500L10 2 7.500 3.500z"/><path d="M9 9h6M9 13h6"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
@@ -60,8 +61,10 @@
     { id: 'nomina', label: 'Nómina', icon: 'team', mod: 'nomina', menu: true, count: () => App.nominaPendientes() },
     { id: 'gastos', label: 'Gastos', icon: 'receipt', mod: 'gastos', count: () => App.fijosVencidos() },
     { id: 'documentos', label: 'Documentos', icon: 'doc', mod: 'documentos' },
+    { id: 'cartas', get label() { return S.rol === 'representante' ? 'Documentos y firmas' : 'Cartas y firmas'; }, icon: 'pen', mod: 'cartas', menu: true, count: () => App.cartasPorFirmar ? App.cartasPorFirmar().length : 0 },
     { g: 'Deportivo' },
     { id: 'nutricion', get label() { return S.rol === 'representante' ? 'Crecimiento' : 'Nutrición'; }, icon: 'regla', mod: 'nutricion', menu: () => S.rol === 'representante' || App.can('cobranza') },
+    { id: 'informes', get label() { return S.rol === 'representante' ? 'Informe mensual' : 'Informes mensuales'; }, icon: 'report', mod: 'informes', menu: true },
     { id: 'torneos', label: 'Torneos', icon: 'trophy', mod: 'torneos', menu: () => App.can('nutricion') && !App.can('cobranza') },
     { id: 'partidos', label: 'Partidos', icon: 'ball', mod: 'partidos' },
     { id: 'entrenamientos', label: 'Entrenamientos', icon: 'train', mod: 'entrenamientos' },
@@ -172,10 +175,10 @@
     sub('config', 'config/publico');
     if (S.rol === 'representante') {
       const ids = Object.keys(S.me.atletas || {}); S.atletaId = ids.includes(S.atletaId) ? S.atletaId : ids[0] || '';
-      ['atletas', 'cuentas', 'reportesPago', 'nutricion'].forEach(k => { S.data[k] = {}; ids.forEach(id => App.unsubs.push(C.db.on(k + '/' + id, v => { if (v) S.data[k][id] = v; else delete S.data[k][id]; rerender(); }))); });
-    } else if (App.can('atletas')) { sub('atletas', 'atletas'); if (App.can('nutricion')) sub('nutricion', 'nutricion'); }
+      ['atletas', 'cuentas', 'reportesPago', 'nutricion', 'informes', 'cartas'].forEach(k => { S.data[k] = {}; ids.forEach(id => App.unsubs.push(C.db.on(k + '/' + id, v => { if (v) S.data[k][id] = v; else delete S.data[k][id]; rerender(); }))); });
+    } else if (App.can('atletas')) { sub('atletas', 'atletas'); if (App.can('nutricion')) sub('nutricion', 'nutricion'); if (App.can('informes')) sub('informes', 'informes'); }
     if (App.can('cobranza')) { ['cuentas', 'reportesPago', 'tarifas', 'adjuntos', 'cobros'].forEach(k => sub(k, k)); sub('movimientos', 'finanzas/movimientos'); }
-    if (App.can('nomina')) sub('nomina', 'nomina');
+    if (App.can('nomina')) sub('nomina', 'nomina'); if (App.can('cartas', 'e')) sub('cartas', 'cartas');
     if (App.can('gastos')) { sub('fijos', 'finanzas/fijos'); sub('presupuesto', 'finanzas/presupuesto'); }
     if (App.can('atletas', 'e')) sub('plantel', 'plantel');
     if (S.me.rol === 'delegada') { S.data.plantel = {}; Object.keys(S.me.categorias || {}).forEach(c => App.unsubs.push(C.db.on('plantel/' + c, v => { S.data.plantel[c] = v || {}; rerender(); }))); }

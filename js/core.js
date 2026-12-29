@@ -145,13 +145,13 @@
   };
   // 'e' = editar, 'v' = ver, ausente = sin acceso
   const PERMS = {
-    super:         { nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', usuarios: 'e', config: 'e', patrocinadores: 'e', convocar: 'e', perfil: 'v' },
-    admin:         { nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'v', entrenamientos: 'v', estadisticas: 'v', config: 'e', patrocinadores: 'e', perfil: 'v' },
-    deportivo:     { nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', patrocinadores: 'v', convocar: 'e', perfil: 'v' },
+    super:         { nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', usuarios: 'e', config: 'e', patrocinadores: 'e', convocar: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
+    admin:         { nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'v', entrenamientos: 'v', estadisticas: 'v', config: 'e', patrocinadores: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
+    deportivo:     { nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
     planificacion: { dashboard: 'v', partidos: 'e', entrenamientos: 'e', patrocinadores: 'v', perfil: 'v' },
-    entrenador:    { nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'v', partidos: 'v', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'v', patrocinadores: 'v', convocar: 'e', perfil: 'v' },
-    representante: { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', perfil: 'v' },
-    delegada:      { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', convocar: 'e', perfil: 'v' }
+    entrenador:    { nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'v', partidos: 'v', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'v', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
+    representante: { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', informes: 'v', cartas: 'v', perfil: 'v' },
+    delegada:      { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', convocar: 'e', informes: 'v', cartas: 'v', perfil: 'v' }
   };
   const can = (rol, mod, level = 'v') => {
     const p = (PERMS[rol] || {})[mod]; if (!p) return false;
@@ -294,6 +294,8 @@
         if (window.demoPatrocinadores && !LocalDB._read('config/publico/patroDemo')) window.demoPatrocinadores(LocalDB);
         if (window.demoNutricion && window.CRECE && !LocalDB._read('config/publico/nutriDemo')) window.demoNutricion(LocalDB, U);
         if (window.demoAdmin && window.NOMINA && !LocalDB._read('config/publico/adminDemo')) window.demoAdmin(LocalDB, U, LocalAuth, C);
+        if (window.demoInformes && !LocalDB._read('config/publico/informeDemo')) window.demoInformes(LocalDB, U, C);
+        if (window.demoCartas && !LocalDB._read('config/publico/cartaDemo')) window.demoCartas(LocalDB, U, C);
         LocalAuth.init();
         C.db = LocalDB; C.auth = LocalAuth;
       }

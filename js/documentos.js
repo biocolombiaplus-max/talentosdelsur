@@ -32,7 +32,7 @@
   function mostrar(tipo, a, blob) {
     const n = C.PDF.filename(tipo, a), ver = !C.PREVIEW && window.innerWidth > 760, url = ver ? URL.createObjectURL(blob) : '';
     UI.modal({ title: nombre(tipo), size: ver ? 'lg' : 'sm', body: '<p class="mb">' + esc(U.fullName(a)) + '</p>' + (ver ? '<iframe class="pdf" src="' + url + '" title="' + esc(nombre(tipo)) + '"></iframe>' : '<p class="muted">El documento está listo. Descárgalo para verlo o imprimirlo, o envíalo a la familia.</p>'),
-      actions: [{ label: 'Descargar PDF', cls: 'btn-primary', onClick: () => { U.saveBlob(blob, n); return false; } }, { label: 'Enviar por WhatsApp', cls: 'btn-wa', onClick: async () => { await C.Share.sharePdf(blob, n, 'Hola' + (a.repNombre ? ', ' + a.repNombre.split(' ')[0] : '') + '. Le enviamos: ' + nombre(tipo) + ' de ' + U.fullName(a) + '.\n' + CFG.CLUB.nombreCorto, a.repTelefono || a.telefono); return false; } }] });
+      actions: (App.can('cartas', 'e') && /^(normas|convenio)/.test(tipo) ? [{ label: 'Firmar en la app', onClick: () => { setTimeout(() => App.nuevaCarta(tipo, [a.id]), 260); } }] : []).concat([{ label: 'Descargar PDF', cls: 'btn-primary', onClick: () => { U.saveBlob(blob, n); return false; } }, { label: 'Enviar por WhatsApp', cls: 'btn-wa', onClick: async () => { await C.Share.sharePdf(blob, n, 'Hola' + (a.repNombre ? ', ' + a.repNombre.split(' ')[0] : '') + '. Le enviamos: ' + nombre(tipo) + ' de ' + U.fullName(a) + '.\n' + CFG.CLUB.nombreCorto, a.repTelefono || a.telefono); return false; } }]) });
   }
   const tarj = (d, x) => '<button type="button" class="card doc" data-d="' + d[0] + '"><span class="di">' + ico('doc') + '</span><b>' + d[1] + '</b><small>' + d[2] + '</small>' + (x || '') + '</button>';
   App.generarDoc = generar;
@@ -48,7 +48,7 @@
     render(el) {
       const draw = () => {
         const l = App.list('documentos').sort((a, b) => b.ts - a.ts);
-        el.innerHTML = '<div class="grid g3">' + DOCS.map(d => tarj(d)).join('') + '</div><div class="card mt"><div class="card-hd"><h3>Solvencias emitidas</h3><span class="sub">' + l.length + '</span></div>' + (filas(l.slice(0, 50)) || App.empty('Aún no se han emitido solvencias desde la plataforma.')) + '</div>';
+        el.innerHTML = (App.can('cartas', 'e') ? '<a class="in-mini ct-mini mb" href="#/cartas"><span class="grow"><b>Cartas y firmas</b><span>Excusas para estudios, constancias, viajes y documentos con firma</span></span><em>Abrir</em></a>' : '') + '<div class="grid g3">' + DOCS.map(d => tarj(d)).join('') + '</div><div class="card mt"><div class="card-hd"><h3>Solvencias emitidas</h3><span class="sub">' + l.length + '</span></div>' + (filas(l.slice(0, 50)) || App.empty('Aún no se han emitido solvencias desde la plataforma.')) + '</div>';
         $$('[data-d]', el).forEach(b => b.onclick = () => { const t = b.dataset.d, act = App.activos(), sug = act.filter(a => sugerido(t, a.id)); App.elegirAtleta(nombre(t) + ': elige el atleta', id => generar(t, id), sug.length ? sug.concat(act.filter(a => !sug.includes(a))) : act); }); reabrir(el);
       };
       draw(); return draw;

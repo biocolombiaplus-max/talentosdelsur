@@ -110,3 +110,4 @@ select:disabled{opacity:.6}input::-webkit-date-and-time-value{text-align:left}
 .copia{padding:11px 14px;border-radius:12px;background:#e9f4ec;color:#0f5a29;font-size:15px;line-height:1.45;margin-bottom:12px}
 .otro-box{display:grid;gap:14px;margin-top:22px;padding:20px;border-radius:20px;background:#fff6b8;color:#2a2200;text-align:left}.otro-box h3{font-family:var(--display);font-size:26px;line-height:1.1}.otro-box p{margin-top:5px;font-size:15.5px;line-height:1.5;color:#4a3d00}
 .otro-box .btn{min-height:54px;font-size:17px}
+.sig-up{display:inline-block;margin:10px 16px 0 0;color:#a4111d;font-weight:600;text-decoration:underline;cursor:pointer;padding:9px 2px}.sig-up input{position:absolute;width:1px;height:1px;opacity:0}.sig-up:focus-within{outline:2px solid #17120d;outline-offset:3px;border-radius:4px}

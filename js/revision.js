@@ -15,19 +15,7 @@
   /* ── Firma del club: la primera vez se dibuja; después queda guardada para usarla con un toque ── */
   const llave = () => String((S.user && (S.user.uid || S.user.email)) || S.rol).replace(/[.#$/[\]]/g, '_');
   App.firmaBox = box => {
-    const guardada = ((App.priv().firmas || {})[llave()]) || ''; let p = null, usa = !!guardada;
-    const draw = () => {
-      p = null;
-      if (usa) { box.innerHTML = '<div class="fc-ok"><img src="' + guardada + '" alt="Tu firma"><div><b>' + esc(S.me.nombre) + '</b><span>' + esc(C.ROLES[S.rol].nombre) + '</span><button type="button" class="lnk">Cambiar firma</button></div></div>'; $('.lnk', box).onclick = () => { usa = false; draw(); }; return; }
-      box.innerHTML = '<div class="sig"><canvas></canvas><span>Firma aquí con el dedo o el mouse</span></div><div class="row between mt-s"><label class="check"><input type="checkbox" checked><span>Guardar mi firma para las próximas fichas</span></label><button type="button" class="lnk">Borrar</button></div>';
-      p = UI.firmaPad($('canvas', box), $('.sig', box), $('.lnk', box)); requestAnimationFrame(() => p && p.size());
-    };
-    draw();
-    return { valor() {
-      if (usa) return { img: guardada };
-      const img = p.data(); if (!img) { $('.sig', box).classList.add('invalid'); box.scrollIntoView({ block: 'center', behavior: 'smooth' }); UI.toast('Falta tu firma', 'warn'); return null; }
-      return { img, guardar: $('input', box).checked };
-    } };
+    return UI.firmaCaja(box, { guardada: (App.priv().firmas || {})[llave()], nombre: S.me.nombre, sub: C.ROLES[S.rol].nombre, recordar: 'Guardar mi firma para las próximas fichas' });
   };
   App.firmaDatos = (id, f) => Object.assign({ ['adjuntos/' + id + '/firmaClub']: { img: f.img, por: S.me.nombre, rol: C.ROLES[S.rol].nombre, fecha: Date.now() } }, f.guardar ? { ['config/privado/firmas/' + llave()]: f.img } : {});
 
