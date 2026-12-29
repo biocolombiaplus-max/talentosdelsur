@@ -46,6 +46,8 @@ Solo la ven el superusuario y la administración. Cada persona llena su ficha en
 - Las cuentas están en `js/nomina-calculo.js`, sin pantalla. Los porcentajes, topes y montos se cambian en Nómina, Ajustes.
 - **El contador debe confirmar los valores antes del primer pago real.** El costo mensual incluye lo que conviene guardar para prestaciones, y el acumulado es un estimado sin intereses ni anticipos.
 - Un pago ya aprobado no cambia aunque se cambien los ajustes o el salario.
+- En Salarios y bonos se editan los sueldos, se aplican aumentos en grupo y se crean bonos o descuentos (monto fijo, porcentaje, días de salario o por cantidad) para todo el equipo, un cargo o personas. Viven en `nomina/conceptos` y la pantalla en `js/nomina-conceptos.js`.
+- Un bono marcado como salarial suma para prestaciones, fin de año, vacaciones y aportes de ley. Lo debe confirmar el contador.
 
 ## Gastos
 

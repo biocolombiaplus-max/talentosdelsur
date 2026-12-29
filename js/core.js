@@ -295,6 +295,7 @@
         if (window.demoNutricion && window.CRECE && !LocalDB._read('config/publico/nutriDemo')) window.demoNutricion(LocalDB, U);
         if (window.demoAdmin && window.NOMINA && !LocalDB._read('config/publico/adminDemo')) window.demoAdmin(LocalDB, U, LocalAuth, C);
         if (window.demoInformes && !LocalDB._read('config/publico/informeDemo')) window.demoInformes(LocalDB, U, C);
+        if (window.demoAdmin && !LocalDB._read('config/publico/bonoDemo')) { if (!LocalDB._read('nomina/conceptos')) LocalDB._write('nomina/conceptos', { cd1: { t: 'Transporte', clase: 'bono', forma: 'fijo', valor: 10, cuando: 'cada', para: 'todos', salarial: false, prorratea: true, pausado: false, orden: 1 }, cd2: { t: 'Partido dirigido', clase: 'bono', forma: 'unidad', valor: 5, unidad: 'partido', cuando: 'cada', para: 'cargos', cargos: ['Entrenador', 'Entrenador de porteros'], salarial: true, prorratea: false, pausado: false, orden: 2 }, cd3: { t: 'Seguro médico', clase: 'descuento', forma: 'fijo', valor: 8, cuando: 'q2', para: 'personas', personas: ['e4', 'e6'], salarial: false, prorratea: false, pausado: false, orden: 3 } }); LocalDB._write('config/publico/bonoDemo', true); LocalDB._save(); }
         if (window.demoCartas && !LocalDB._read('config/publico/cartaDemo')) window.demoCartas(LocalDB, U, C);
         LocalAuth.init();
         C.db = LocalDB; C.auth = LocalAuth;
