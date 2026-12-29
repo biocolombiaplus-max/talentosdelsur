@@ -39,5 +39,21 @@ Plantilla de WhatsApp por aprobar en Meta, categoría Utilidad, idioma español 
 - Las mediciones se guardan en `nutricion/{atleta}/{AAAA-MM-DD}`. Las escriben super, administración, dirección deportiva y entrenadores. Cada familia solo lee las de sus hijos.
 - Es una orientación, no un diagnóstico. Los textos de recomendaciones debe aprobarlos un nutricionista o pediatra antes de usarse con familias.
 
+## Nómina
+
+Solo la ven el superusuario y la administración. Cada persona llena su ficha en `equipo.html` y la administración la aprueba y le pone el pago mensual en USD. La nómina se revisa, se aprueba con la tasa BCV del día y se paga; cada pago genera un recibo numerado y un gasto en la caja.
+
+- Las cuentas están en `js/nomina-calculo.js`, sin pantalla. Los porcentajes, topes y montos se cambian en Nómina, Ajustes.
+- **El contador debe confirmar los valores antes del primer pago real.** El costo mensual incluye lo que conviene guardar para prestaciones, y el acumulado es un estimado sin intereses ni anticipos.
+- Un pago ya aprobado no cambia aunque se cambien los ajustes o el salario.
+
+## Gastos
+
+Registro por categoría con foto de la factura, gastos fijos con aviso, presupuesto e informe en PDF. Comparte los movimientos con la caja y con la nómina.
+
+## Delegadas
+
+El perfil Delegada de equipo es una representante que además convoca y arma la alineación de sus categorías. No lee las fichas: usa `plantel/`, un resumen con nombre, camiseta y posición que se actualiza solo cuando la administración abre la app.
+
 ## Adaptarla a otro club
 Cambia `js/config.js` (nombre, contactos, categorías, perfiles, Firebase), `js/legal.js` (normas y convenios), `assets/` (escudo e íconos), los colores en `css/` y los textos fijos de `registro.html`, `app.html`, `index.html` y `manifest.json`. Cada club usa su propio proyecto de Firebase.

@@ -27,6 +27,8 @@
     down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
     wa: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
     menu: '<path d="M3 12h18M3 6h18M3 18h18"/>',
+    team: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.500c.5-1.700 1.700-2.500 3.200-2.500s2.700.8 3.200 2.500M15 9.500h3M15 13.500h3"/>',
+    receipt: '<path d="M5 2v20l2.500-1.500L10 22l2-1.500L14 22l2.500-1.500L19 22V2l-2.500 1.500L14 2l-2 1.500L10 2 7.500 3.500z"/><path d="M9 9h6M9 13h6"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     alert: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
     doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
@@ -55,6 +57,8 @@
     { id: 'cumples', label: 'Cumpleaños', icon: 'gift', mod: 'atletas', menu: true, count: () => App.cumples(0).filter(o => !o.listo).length },
     { g: 'Administrativo' },
     { id: 'cobranza', label: 'Cobranza', icon: 'wallet', mod: 'cobranza', count: () => App.reportes ? App.reportes().length : 0 },
+    { id: 'nomina', label: 'Nómina', icon: 'team', mod: 'nomina', menu: true, count: () => App.nominaPendientes() },
+    { id: 'gastos', label: 'Gastos', icon: 'receipt', mod: 'gastos', count: () => App.fijosVencidos() },
     { id: 'documentos', label: 'Documentos', icon: 'doc', mod: 'documentos' },
     { g: 'Deportivo' },
     { id: 'nutricion', get label() { return S.rol === 'representante' ? 'Crecimiento' : 'Nutrición'; }, icon: 'regla', mod: 'nutricion', menu: () => S.rol === 'representante' || App.can('cobranza') },
@@ -69,7 +73,7 @@
     { id: 'perfil', label: 'Mi cuenta', icon: 'user', mod: 'perfil' }
   ];
 
-  App.can = (mod, lvl) => C.can(S.rol, mod, lvl);
+  App.can = (mod, lvl) => C.can(S.me ? S.me.rol : S.rol, mod, lvl);
   App.list = k => U.list(S.data[k]);
   App.atletas = () => App.list('atletas');
   App.activos = () => App.atletas().filter(s => s.estado === 'activo');
@@ -89,7 +93,7 @@
 
   /* ───────── Arranque ───────── */
   async function boot() {
-    // Modo demostración: app.html?demo=super | admin | deportivo | planificacion | entrenador | representante
+    // Modo demostración: app.html?demo=super | admin | deportivo | planificacion | entrenador | representante | delegada
     const dq = new URLSearchParams(location.search).get('demo');
     if (dq && !C.HAS_FB) {
       const d = C.DEMO_USERS.find(x => x.rol === dq.toLowerCase() || x.email.split('@')[0] === dq.toLowerCase());
@@ -111,7 +115,7 @@
           UI.toast(me && me.activo === false ? 'Tu usuario está desactivado. Contacta al administrador.' : 'Tu usuario no tiene perfil asignado en el club.', 'err', 6000);
           await C.auth.logout(); return;
         }
-        S.me = me; S.rol = me.rol;
+        S.me = me; S.rol = me.rol === 'delegada' ? 'representante' : me.rol; // la delegada es familia y además convoca
         startApp();
       } catch (e) { console.error(e); UI.toast('No se pudo cargar tu perfil', 'err'); await C.auth.logout(); }
     });
@@ -171,12 +175,16 @@
       ['atletas', 'cuentas', 'reportesPago', 'nutricion'].forEach(k => { S.data[k] = {}; ids.forEach(id => App.unsubs.push(C.db.on(k + '/' + id, v => { if (v) S.data[k][id] = v; else delete S.data[k][id]; rerender(); }))); });
     } else if (App.can('atletas')) { sub('atletas', 'atletas'); if (App.can('nutricion')) sub('nutricion', 'nutricion'); }
     if (App.can('cobranza')) { ['cuentas', 'reportesPago', 'tarifas', 'adjuntos', 'cobros'].forEach(k => sub(k, k)); sub('movimientos', 'finanzas/movimientos'); }
+    if (App.can('nomina')) sub('nomina', 'nomina');
+    if (App.can('gastos')) { sub('fijos', 'finanzas/fijos'); sub('presupuesto', 'finanzas/presupuesto'); }
+    if (App.can('atletas', 'e')) sub('plantel', 'plantel');
+    if (S.me.rol === 'delegada') { S.data.plantel = {}; Object.keys(S.me.categorias || {}).forEach(c => App.unsubs.push(C.db.on('plantel/' + c, v => { S.data.plantel[c] = v || {}; rerender(); }))); }
     if (App.can('documentos')) sub('documentos', 'documentos');
     if (App.can('config')) sub('privado', 'config/privado');
     if (App.can('usuarios')) { sub('usuarios', 'usuarios'); sub('auditoria', 'auditoria'); }
 
     $('#login').classList.add('hidden'); $('#boot').classList.add('hidden'); $('#shell').classList.remove('hidden');
-    $('#me').innerHTML = App.avatar({ nombre: S.me.nombre }) + '<div style="min-width:0"><b>' + esc(S.me.nombre) + '</b><span class="badge" style="background:' + ROLES[S.rol].color + '22;color:' + ROLES[S.rol].color + '">' + esc(ROLES[S.rol].nombre) + '</span></div>';
+    $('#me').innerHTML = App.avatar({ nombre: S.me.nombre }) + '<div style="min-width:0"><b>' + esc(S.me.nombre) + '</b><span class="badge" style="background:' + ROLES[S.me.rol].color + '22;color:' + ROLES[S.me.rol].color + '">' + esc(ROLES[S.me.rol].nombre) + '</span></div>';
     buildNav();
     route();
   }

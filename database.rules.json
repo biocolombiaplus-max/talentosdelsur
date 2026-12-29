@@ -111,7 +111,7 @@
       ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion'))",
       "$id": {
         "$campo": {
-          ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')) && ($campo == 'estado' || $campo == 'inicio' || $campo == 'periodo' || $campo == 'gf' || $campo == 'gc' || $campo == 'mvp' || $campo == 'observaciones' || $campo == 'eventos' || $campo == 'finalizadoPor' || $campo == 'finalizadoEn')"
+          ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')) && ($campo == 'estado' || $campo == 'inicio' || $campo == 'periodo' || $campo == 'gf' || $campo == 'gc' || $campo == 'mvp' || $campo == 'observaciones' || $campo == 'eventos' || $campo == 'finalizadoPor' || $campo == 'finalizadoEn') || (($campo == 'convocados' || $campo == 'alineacion') && auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador' || (root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child(data.parent().child('categoria').val()).val() == true)))"
         }
       }
     },
@@ -131,6 +131,23 @@
       ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super'))",
       "$k": {
         ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')) && !data.exists()"
+      }
+    },
+    "nomina": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
+      "solicitudes": {
+        "$id": {
+          ".write": "!data.exists() && newData.child('estado').val() == 'pendiente' && newData.child('acepta').val() == true && !newData.child('mensual').exists()",
+          ".validate": "newData.hasChildren(['nombre','cedula','cargo'])"
+        }
+      }
+    },
+    "plantel": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
+      "$cat": {
+        ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)"
       }
     }
   }

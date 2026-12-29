@@ -7,9 +7,9 @@
   const $ = U.$, $$ = U.$$, esc = U.esc, ico = App.ico;
   const CLUB = CFG.CLUB.nombreCorto, catOpts = App.catOpts;
   const orden = (a, b) => (Number(a.dorsal) || 999) - (Number(b.dorsal) || 999) || U.fullName(a).localeCompare(U.fullName(b));
-  const plantel = cat => App.activos().filter(s => !cat || cat === 'todas' || s.categoria === cat).sort(orden);
+  const plantel = cat => App.plantelBase().filter(s => !cat || cat === 'todas' || s.categoria === cat).sort(orden);
   /* Si el partido es de un torneo con inscritos, juegan ellos aunque sean de categorías distintas */
-  const plantelDe = p => { const t = p.torneoId && (S.data.torneos || {})[p.torneoId], i = t && t.inscritos; if (!i || !Object.keys(i).length) return plantel(p.categoria); return App.activos().filter(s => i[s.id] || (p.convocados || {})[s.id]).sort(orden); };
+  const plantelDe = p => { const t = p.torneoId && (S.data.torneos || {})[p.torneoId], i = t && t.inscritos; if (!i || !Object.keys(i).length) return plantel(p.categoria); return App.plantelBase().filter(s => i[s.id] || (p.convocados || {})[s.id]).sort(orden); };
   const sedes = v => { const l = [].concat(App.cfg().sedes || CFG.SEDES); return l.concat(v && !l.includes(v) ? [v] : []); };
   const filtroCat = (v, todas) => '<select class="cat-sel" aria-label="Categoría" data-cat>' + App.opts(catOpts(), v, todas) + '</select>';
   const shortName = s => (s.nombres || '').split(' ')[0] + ' ' + (s.apellidos || '').split(' ')[0];
@@ -34,7 +34,7 @@
         $('[data-cat]', el).onchange = e => { ui.cat = e.target.value; draw(); };
         $$('[data-act]', el).forEach(b => b.onclick = e => {
           e.stopPropagation(); const p = Object.assign({ id: b.dataset.id }, S.data.partidos[b.dataset.id]);
-          ({ edit: () => App.partidoForm(p), live: () => App.go('envivo/' + p.id), conv: () => convocatoria(p), del: () => del(p), share: () => shareResult(p) })[b.dataset.act]();
+          ({ edit: () => App.partidoForm(p), live: () => App.go('envivo/' + p.id), conv: () => convocatoria(p), alin: () => App.alineacion(p), del: () => del(p), share: () => shareResult(p) })[b.dataset.act]();
         });
       };
       function card(p) {
@@ -46,7 +46,7 @@
           (goles.length ? '<div class="mt-s" style="font-size:12.5px">Goles: ' + goles.map(g => esc(g.jugador) + " " + g.minuto + "'").join(' · ') + '</div>' : '') + '</div>' +
           '<div class="row-wrap mt">' + (nConv ? '<span class="badge b-cyan">' + nConv + ' convocados</span>' : '') + (p.mvp ? '<span class="badge b-gold">Figura: ' + esc(p.mvp) + '</span>' : '') + '<span class="grow"></span>' +
           (App.can('envivo', 'e') ? '<button class="btn btn-' + (fin ? 'ghost' : 'primary') + ' btn-sm" data-act="live" data-id="' + p.id + '">' + ico('live', 'width:15px') + (fin ? ' Planilla' : ' En vivo') + '</button>' : '') +
-          (App.can('partidos', 'e') ? (App.can('asistencia', 'e') ? '<button class="btn btn-ghost btn-sm" data-act="conv" data-id="' + p.id + '">Convocatoria</button>' : '') + '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + p.id + '">Editar</button>' : '') +
+          (App.puedeConvocar(p) && !fin ? '<button class="btn btn-' + (App.esDelegada() && !nConv ? 'primary' : 'ghost') + ' btn-sm" data-act="conv" data-id="' + p.id + '">Convocatoria</button>' + (nConv ? '<button class="btn btn-ghost btn-sm" data-act="alin" data-id="' + p.id + '">Alineación</button>' : '') : '') + (App.can('partidos', 'e') ? '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + p.id + '">Editar</button>' : '') +
           (fin ? '<button class="btn btn-wa btn-sm" data-act="share" data-id="' + p.id + '">' + ico('wa', 'width:15px') + '</button>' : '') +
           (App.can('partidos', 'e') ? '<button class="icon-btn" aria-label="Eliminar partido" data-act="del" data-id="' + p.id + '">✕</button>' : '') + '</div></div>';
       }
@@ -84,10 +84,10 @@
     let todas = false; const jugs = () => todas ? plantel() : plantelDe(p); let jug = jugs(); const conv = Object.assign({}, p.convocados || {});
     const body = document.createElement('div');
     const draw = () => {
-      body.innerHTML = '<div class="row between mb"><span class="muted">' + Object.keys(conv).length + ' de ' + jug.length + ' convocados</span><div class="row-wrap"><button class="btn btn-ghost btn-sm" data-tod>' + (todas ? 'Ver solo su grupo' : 'Ver todas las categorías') + '</button><button class="btn btn-ghost btn-sm" data-all>Todos</button><button class="btn btn-ghost btn-sm" data-none>Ninguno</button></div></div><div class="pick-grid">' +
+      body.innerHTML = '<div class="row between mb"><span class="muted">' + Object.keys(conv).length + ' de ' + jug.length + ' convocados</span><div class="row-wrap">' + (App.esDelegada() && plantel().length === plantel(p.categoria).length ? '' : '<button class="btn btn-ghost btn-sm" data-tod>' + (todas ? 'Ver solo su grupo' : App.esDelegada() ? 'Ver mis otras categorías' : 'Ver todas las categorías') + '</button>') + '<button class="btn btn-ghost btn-sm" data-all>Todos</button><button class="btn btn-ghost btn-sm" data-none>Ninguno</button></div></div><div class="pick-grid">' +
         jug.map(s => '<button type="button" data-id="' + s.id + '" class="' + (conv[s.id] ? 'sel' : '') + '"><b>' + (s.dorsal || '–') + '</b><span>' + esc(shortName(s)) + '<br><small class="dim">' + esc([(C.catById(s.categoria) || {}).nombre, CAT.LINEAS[s.posicion]].filter(Boolean).join(', ')) + '</small></span></button>').join('') + '</div>';
       $$('[data-id]', body).forEach(b => b.onclick = () => { if (conv[b.dataset.id]) delete conv[b.dataset.id]; else conv[b.dataset.id] = true; draw(); });
-      $('[data-tod]', body).onclick = () => { todas = !todas; jug = jugs(); draw(); };
+      if ($('[data-tod]', body)) $('[data-tod]', body).onclick = () => { todas = !todas; jug = jugs(); draw(); };
       $('[data-all]', body).onclick = () => { jug.forEach(s => conv[s.id] = true); draw(); };
       $('[data-none]', body).onclick = () => { Object.keys(conv).forEach(k => delete conv[k]); draw(); };
     };
@@ -96,7 +96,7 @@
       title: 'Convocatoria · vs ' + p.rival, size: 'lg', body,
       actions: [{ label: 'Cancelar' },
       { label: 'Enviar por WhatsApp', cls: 'btn-wa', onClick: async () => { await C.db.update('partidos/' + p.id, { convocados: conv }); const list = plantel().filter(s => conv[s.id]).map(s => '• ' + (s.dorsal ? '#' + s.dorsal + ' ' : '') + shortName(s)).join('\n'); U.wa('', '⚽ *CONVOCATORIA · ' + CLUB.toUpperCase() + '*\n' + App.catName(p.categoria) + '\n\n🆚 ' + p.rival + '\n📅 ' + U.fdate(p.fecha, 'long') + '\n⏰ ' + p.hora + '\n📍 ' + (p.sede || '') + (p.uniforme ? '\n👕 Uniforme ' + p.uniforme.toLowerCase() : '') + '\n\n*Convocados:*\n' + list + (p.notas ? '\n\n📝 ' + p.notas : '') + '\n\n¡Vamos, ' + CLUB + '!'); } },
-      { label: 'Guardar', cls: 'btn-primary', onClick: async () => { await C.db.update('partidos/' + p.id, { convocados: conv }); UI.toast('Convocatoria guardada'); } }]
+      { label: 'Guardar y armar alineación', cls: 'btn-primary', onClick: async () => { await C.db.update('partidos/' + p.id, { convocados: conv }); UI.toast('Convocatoria guardada'); if (Object.keys(conv).length) setTimeout(() => App.alineacion(Object.assign({}, p, { convocados: conv })), 300); } }]
     });
   }
   function shareResult(p) {
