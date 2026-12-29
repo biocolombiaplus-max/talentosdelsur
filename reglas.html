@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Reglas de seguridad para Firebase</title><link rel="icon" href="assets/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/pro.css"><link rel="stylesheet" href="css/tds.css">
+<style>.rg{max-width:680px;margin:0 auto;padding:28px 18px 60px;font-size:16px;line-height:1.5}.rg h1{font-size:36px;line-height:1.05;margin:16px 0 8px}.rg>img{width:64px}.rg .btn{width:100%;min-height:58px;font-size:18px;margin:20px 0 8px}.rg ol{margin:24px 0 0 22px}.rg li{padding:7px 0}.rg h2{font-size:25px;margin-top:30px}.rg textarea{width:100%;height:240px;margin-top:24px;font:13px/1.45 ui-monospace,Menlo,monospace}#ok{min-height:24px;font-weight:700;color:#0f7031}</style></head>
+<body class="light pro"><main class="rg"><img src="assets/escudo-256.png" alt="Talentos del Sur"><h1>Reglas de seguridad para Firebase</h1><p>Protegen los datos del club: cada persona ve solo lo que le corresponde.</p>
+<button class="btn btn-primary" id="cp" disabled>Cargando…</button><p id="ok" role="status"></p>
+<h2>Dónde pegarlas</h2><ol><li>Entra a <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> y abre el proyecto del club.</li><li>En el menú, abre <b>Realtime Database</b>. Si es la primera vez, toca <b>Crear base de datos</b> y elige <b>modo bloqueado</b>.</li><li>Abre la pestaña <b>Reglas</b>.</li><li>Borra todo lo que aparece y pega.</li><li>Toca <b>Publicar</b>.</li></ol>
+<textarea id="tx" readonly aria-label="Reglas completas" spellcheck="false"></textarea></main>
+<script>
+(function(){var b=document.getElementById('cp'),t=document.getElementById('tx'),o=document.getElementById('ok');
+fetch('database.rules.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){JSON.parse(x);t.value=x;b.disabled=false;b.textContent='Copiar las reglas'}).catch(function(){b.textContent='No cargaron';o.textContent='Revisa la conexión y vuelve a abrir la página.'});
+function manual(){t.focus();t.setSelectionRange(0,t.value.length);return document.execCommand('copy')}
+function fin(k){o.textContent=k?'Copiadas. Ahora pégalas en Firebase.':'Mantén presionado el texto de abajo, elige Seleccionar todo y Copiar.'}
+b.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(function(){fin(true)},function(){fin(manual())});else fin(manual())}})();
+</script></body></html>
