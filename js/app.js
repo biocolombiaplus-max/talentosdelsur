@@ -109,11 +109,14 @@
       C.db.get('config/publico/bootstrap').then(v => { if (!v) $('#setupBox').classList.remove('hidden'); }).catch(() => { });
     }
     C.auth.onChange(async u => {
+      if (S.creando) return; // se está creando el superusuario: aún no tiene perfil
       cleanup();
       S.user = u;
       if (!u) { showLogin(); return; }
       try {
-        const me = await C.db.get('usuarios/' + u.uid);
+        // La base puede tardar un instante en reconocer la sesión nueva
+        let me; for (let i = 0; ; i++) { try { me = await C.db.get('usuarios/' + u.uid); break; } catch (e) { if (i > 4) throw e; await new Promise(r => setTimeout(r, 300 * (i + 1))); } }
+        if (S.user !== u) return; // cambió de usuario mientras cargaba
         if (!me || me.activo === false || !ROLES[me.rol]) {
           UI.toast(me && me.activo === false ? 'Tu usuario está desactivado. Contacta al administrador.' : 'Tu usuario no tiene perfil asignado en el club.', 'err', 6000);
           await C.auth.logout(); return;
@@ -152,9 +155,12 @@
       actions: [{ label: 'Cancelar' }, {
         label: 'Crear superusuario', cls: 'btn-primary', onClick: async ov => {
           if (!UI.validate(ov)) return false; const d = UI.readForm(ov);
-          const uid = await C.auth.createSelf(d.email, d.pass);
-          await C.db.set('usuarios/' + uid, { nombre: d.nombre, email: d.email.toLowerCase(), rol: 'super', activo: true, creado: Date.now() });
-          await C.db.set('config/publico/bootstrap', true);
+          if (d.pass.length < 6) { UI.toast('La contraseña debe tener al menos 6 caracteres', 'warn'); return false; }
+          S.creando = true;
+          try {
+            let uid; try { uid = await C.auth.createSelf(d.email, d.pass); } catch (e) { if (!/already/.test(e.code || '')) throw e; await C.auth.login(d.email, d.pass); uid = C.auth.auth.currentUser.uid; } // retoma un intento a medias
+            await C.db.update('', { ['usuarios/' + uid]: { nombre: d.nombre, email: d.email.toLowerCase(), rol: 'super', activo: true, creado: Date.now() }, 'config/publico/bootstrap': true });
+          } catch (e) { console.error(e); S.creando = false; UI.toast(/operation-not-allowed|configuration-not-found/.test(e.code || '') ? 'Falta activar “Correo electrónico/contraseña” en Firebase Authentication' : /permission/i.test(e.code || e.message) ? 'Faltan las reglas de la base de datos en Firebase, o ya existe un superusuario' : /already|wrong|invalid-cred/.test(e.code || '') ? 'Ese correo ya existe con otra contraseña' : 'No se pudo crear. Revisa la conexión.', 'err', 7000); return false; }
           UI.toast('Superusuario creado'); location.reload();
         }
       }]

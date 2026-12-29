@@ -40,7 +40,7 @@
         if (d.pass.length < 6) { UI.toast('La contraseña debe tener al menos 6 caracteres', 'warn'); return false; } let uid;
         try { uid = await C.auth.createUser(d.email, d.pass); } catch (e) { UI.toast(/already/.test(e.code || '') ? 'Ese correo ya tiene usuario' : 'No se pudo crear el usuario', 'err'); return false; }
         await C.db.set('usuarios/' + uid, { nombre: d.nombre, email: d.email.toLowerCase(), rol: d.rol, atletas: at, categorias: ct, activo: true, creado: Date.now(), creadoPor: S.me.nombre }); App.audit('Creó usuario', d.email + ', ' + ROLES[d.rol].nombre);
-        const tel = at ? (App.atleta([...sel][0]) || {}).repTelefono : '', m = 'Hola, ' + d.nombre.split(' ')[0] + '. Este es tu acceso a la plataforma de ' + CFG.CLUB.nombreCorto + ':\n\n' + C.Share.baseUrl() + 'app.html\nUsuario: ' + d.email.toLowerCase() + '\nContraseña: ' + d.pass + '\n\nCámbiala al entrar, en “Mi cuenta”.';
+        const tel = at ? (App.atleta([...sel][0]) || {}).repTelefono : '', m = 'Hola, ' + d.nombre.split(' ')[0] + '. Este es tu acceso a la plataforma de ' + CFG.CLUB.nombreCorto + ':\n\n' + C.Share.baseUrl() + 'app.html\nUsuario: ' + d.email.toLowerCase() + '\nContraseña: ' + d.pass + '\n\nCámbiala al entrar, en “Mi cuenta”. Para tenerla en tu teléfono con el escudo del club, toca “Descargar la app”.';
         setTimeout(() => UI.modal({ title: 'Usuario creado', size: 'sm', body: '<p style="white-space:pre-line;line-height:1.6">' + esc(m) + '</p>', actions: [{ label: 'Copiar', onClick: () => { C.Share.copy(m); return false; } }, { label: 'Enviar por WhatsApp', cls: 'btn-wa', onClick: () => U.wa(tel || '', m) }] }), 250);
       } }] });
   };

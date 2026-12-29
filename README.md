@@ -14,7 +14,7 @@ Mientras `FIREBASE` esté vacío en `js/config.js`, los datos son ficticios y qu
 1. **Publicación:** Vercel, en https://talentosdelsur.vercel.app/ (sitio estático, sin compilación). Si cambia el dominio, actualiza `urlPublica` en `js/config.js` y las etiquetas `og:` de los HTML.
 2. **Firebase:** crea el proyecto, activa Authentication (correo y contraseña) y Realtime Database, y pega la configuración web en `js/config.js`.
 3. **Reglas:** pega `database.rules.json` en Realtime Database → Reglas. Hazlo antes de compartir el formulario: protegen los datos de los menores.
-4. Entra a `app.html` y crea el superusuario (solo se puede una vez). Hazlo de inmediato.
+4. Con la configuración ya publicada, entra a `app.html` y crea el superusuario (solo se puede una vez). Hazlo de inmediato.
 5. En Configuración escribe precios, datos de pago, canchas, cédula del presidente y firma del director. Esos datos no van en el código, porque el repositorio es público.
 
 ## Cobros automáticos

@@ -2,6 +2,7 @@
   "name": "Fundación Deportiva Talentos del Sur",
   "short_name": "Talentos del Sur",
   "description": "Plataforma de la escuela de fútbol Talentos del Sur",
+  "id": "app.html",
   "start_url": "app.html",
   "scope": "./",
   "display": "standalone",

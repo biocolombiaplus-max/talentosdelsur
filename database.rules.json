@@ -11,7 +11,7 @@
         },
         "bootstrap": {
           ".read": true,
-          ".write": "!data.exists() && (auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super'))"
+          ".write": "!data.exists() && auth != null && newData.val() == true && newData.parent().parent().parent().child('usuarios').child(auth.uid).child('rol').val() == 'super'"
         }
       },
       "privado": {

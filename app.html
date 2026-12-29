@@ -10,7 +10,7 @@
 <meta property="og:description" content="Gestión deportiva y administrativa del club.">
 <meta property="og:url" content="https://talentosdelsur.vercel.app/app.html"><meta property="og:image" content="https://talentosdelsur.vercel.app/assets/og-2027.jpg"><meta property="og:image:secure_url" content="https://talentosdelsur.vercel.app/assets/og-2027.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Escudo de Talentos del Sur. Inscripción 2027"><meta name="twitter:image" content="https://talentosdelsur.vercel.app/assets/og-2027.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17120d">
-<link rel="icon" type="image/png" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="Talentos del Sur"><meta name="application-name" content="Talentos del Sur"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/pro.css"><link rel="stylesheet" href="css/tds.css">
@@ -40,6 +40,7 @@
       <div class="demo-banner">Primera vez: aún no existe un administrador. Crea la cuenta del superusuario del club.</div>
       <button class="btn btn-cyan btn-block mt-s" id="setupBtn">Crear superusuario</button>
     </div>
+    <button class="btn btn-ghost btn-block mt" type="button" data-instalar>Descargar la app</button>
     <div class="auth-links"><a href="registro.html">Inscribir un atleta</a></div>
   </div>
 </section>
@@ -51,6 +52,7 @@
     <nav id="nav" class="nav"></nav>
     <div class="side-foot">
       <div class="me" id="me"></div>
+      <button class="btn btn-ghost btn-sm btn-block" type="button" data-instalar>Descargar la app</button>
       <button class="btn btn-ghost btn-sm btn-block" id="logoutBtn">Cerrar sesión</button>
     </div>
   </aside>
@@ -62,6 +64,7 @@
       <div class="tb-actions" id="tbActions"></div>
     </header>
     <div id="demoBar" class="demo-banner demo-pill hidden">Versión de prueba: nombres y montos de ejemplo, guardados solo en este navegador</div>
+    <div id="instala" class="ins-c hidden"><img src="assets/icon-192.png" alt=""><div><b>Lleva el club en tu teléfono</b><span>Queda con el escudo, como cualquier app.</span></div><button class="btn btn-primary btn-sm" type="button" data-instalar>Descargar</button><button class="ins-x" type="button" id="instalaNo" aria-label="Ocultar este aviso">✕</button></div>
     <section id="view" class="view"></section>
   </main>
   <nav class="bottom-nav" id="bottomNav"></nav>
@@ -84,6 +87,7 @@
 <script src="js/patrocinadores.js"></script>
 <script src="js/nutricion.js"></script><script src="js/cartas-texto.js"></script><script src="js/cartas.js"></script><script src="js/informe-calculo.js"></script><script src="js/informes.js"></script><script src="js/familia.js"></script>
 <script src="js/sistema.js"></script>
+<script src="js/instalar.js"></script>
 <script>window.App.boot();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
