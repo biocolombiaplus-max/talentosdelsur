@@ -32,7 +32,7 @@
         if (!c) { el.innerHTML = '<div class="card">' + App.empty(App.esDelegada() ? 'Aún no tienes categorías asignadas. Pídelas a la administración.' : 'Aún no hay atletas activos.') + '</div>'; return; }
         const T = [['partido', 'Partido'], ['caja', 'Caja'], ['viajes', 'Viajes y reuniones'], ['jugadores', 'Jugadores']];
         el.innerHTML = (l.length > 1 ? '<div class="gr-cats">' + (l.length > 4 ? '<select id="gc" aria-label="Categoría">' + App.opts(l.map(x => [x, App.catName(x)]), c) + '</select>' : l.map(x => '<button data-c="' + x + '" aria-pressed="' + (x === c) + '">' + esc(App.catName(x)) + '</button>').join('')) + '</div>' : '<div class="gr-cats"><b>' + esc(App.catName(c)) + '</b></div>') +
-          '<div class="tabs">' + T.map(t => '<button data-t="' + t[0] + '" class="' + (ui.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div><div id="gb"></div>';
+          '<div class="tabs tb4">' + T.map(t => '<button data-t="' + t[0] + '" class="' + (ui.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div><div id="gb"></div>';
         if ($('#gc', el)) $('#gc', el).onchange = e => { ui.cat = e.target.value; ui.pid = ''; draw(); };
         $$('[data-c]', el).forEach(b => b.onclick = () => { ui.cat = b.dataset.c; ui.pid = ''; draw(); }); $$('[data-t]', el).forEach(b => b.onclick = () => { ui.tab = b.dataset.t; draw(); });
         const to = $('.tabs .on', el); if (to) to.parentNode.scrollLeft = to.offsetLeft - 40;
