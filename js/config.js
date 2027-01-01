@@ -57,7 +57,7 @@ window.CLUB_CONFIG = {
     { id: 'desarrollo', nombre: 'Desarrollo', color: '#0f7031' },
     { id: 'evolucion',  nombre: 'Evolución',  color: '#c40a1a' },
     { id: 'nacional',   nombre: 'Nacional',   color: '#8a6d00' },
-    { id: 'tercera',    nombre: 'Tercera División', color: '#3d342a' },
+    { id: 'tercera',    nombre: 'Tercera División', color: '#1f4631' },
     { id: 'amistoso',   nombre: 'Copa / amistoso',  color: '#5d6b7a' }
   ],
 
@@ -81,5 +81,5 @@ window.CLUB_CONFIG = {
   const col = sub => sub <= 7 ? '#8a6d00' : sub <= 13 ? '#0f7031' : '#c40a1a';
   C.CATEGORIAS = [];
   for (let e = C.EDAD_MIN; e <= C.EDAD_MAX; e++) C.CATEGORIAS.push({ id: String(C.TEMPORADA - e), nombre: String(C.TEMPORADA - e), sub: 'Sub-' + e, color: col(e) });
-  C.CATEGORIAS.push({ id: C.LIBRE.id, nombre: C.LIBRE.nombre, sub: 'Libre', color: '#3d342a' });
+  C.CATEGORIAS.push({ id: C.LIBRE.id, nombre: C.LIBRE.nombre, sub: 'Libre', color: '#1f4631' });
 })(window.CLUB_CONFIG);

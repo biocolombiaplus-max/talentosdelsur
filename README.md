@@ -88,3 +88,11 @@ Excusas para escuela, liceo o universidad, constancias, autorizaciones de viaje,
 
 ## Adaptarla a otro club
 Cambia `js/config.js` (nombre, contactos, categorías, perfiles, Firebase), `js/legal.js` (normas y convenios), `assets/` (escudo e íconos), los colores en `css/` y los textos fijos de `registro.html`, `app.html`, `index.html` y `manifest.json`. Cada club usa su propio proyecto de Firebase.
+
+## Diseño y estructura de la plataforma
+
+- `css/diseno.css` es la última capa de estilos y la que manda: verde para actuar, rojo solo para deuda y peligro, amarillo para avisar. Tipografías locales en `assets/fonts` (Archivo y Figtree, licencia OFL).
+- `js/hoy.js` arma Inicio. `App.porResolver()` revisa cada módulo y devuelve lo que falta, con el botón que lo resuelve; `App.acciones()` son los accesos rápidos.
+- `js/buscar.js` tiene el buscador (Ctrl K o la lupa) y la hoja "Más" del teléfono.
+- El menú por secciones y los cuatro accesos de abajo por perfil están en `NAV` y `ABAJO`, en `js/app.js`.
+- Ventanas (`UI.modal`): el botón atrás las cierra, no se cierran por accidente con datos escritos y no guardan sin conexión.

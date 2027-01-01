@@ -34,21 +34,21 @@
         $('[data-cat]', el).onchange = e => { ui.cat = e.target.value; draw(); };
         $$('[data-act]', el).forEach(b => b.onclick = e => {
           e.stopPropagation(); const p = Object.assign({ id: b.dataset.id }, S.data.partidos[b.dataset.id]);
-          ({ edit: () => App.partidoForm(p), live: () => App.go('envivo/' + p.id), conv: () => convocatoria(p), alin: () => App.alineacion(p), excusas: () => App.nuevaCarta('excusa', Object.keys(p.convocados || {}).filter(id => App.atleta(id)), { partidoId: p.id }), del: () => del(p), share: () => shareResult(p) })[b.dataset.act]();
+          ({ mas: () => mas(p), live: () => App.go('envivo/' + p.id), conv: () => convocatoria(p), alin: () => App.alineacion(p), share: () => shareResult(p) })[b.dataset.act]();
         });
       };
       function card(p) {
         const d = U.parseDate(p.fecha); const fin = p.estado === 'finalizado'; const nConv = Object.keys(p.convocados || {}).length;
         const goles = U.list(p.eventos).filter(e => e.tipo === 'gol');
-        return '<div class="card"><div class="row between"><div class="row-wrap">' + App.catBadge(p.categoria) + '<span class="badge">' + esc(p.tipo || '') + '</span>' + (p.estado === 'en_vivo' ? '<span class="badge b-red"><span class="live-dot"></span> En vivo</span>' : '') + '</div><span class="muted" style="font-size:12.5px">' + esc(U.DIAS[d.getDay()]) + ' ' + U.fdate(p.fecha, 'short') + ' · ' + esc(p.hora || '') + '</span></div>' +
+        return '<div class="card"><div class="row between"><div class="row-wrap">' + App.catBadge(p.categoria) + '<span class="badge">' + esc(p.tipo || '') + '</span>' + (p.estado === 'en_vivo' ? '<span class="badge b-red"><span class="live-dot"></span> En vivo</span>' : '') + '</div><span class="muted" style="font-size:12.5px">' + esc(U.DIAS[d.getDay()]) + ' ' + U.fdate(p.fecha, 'dm') + (p.hora ? ', ' + esc(p.hora) : '') + '</span></div>' +
           '<div class="board mt" style="padding:16px"><div class="teams"><div class="team"><img src="assets/escudo.png" alt="" style="width:54px"><b style="font-size:17px">' + CLUB + '</b></div><div>' + (fin || p.estado === 'en_vivo' ? '<div class="sc res-' + App.result(p) + '" style="font-size:50px">' + (p.gf || 0) + '<span class="dim"> - </span>' + (p.gc || 0) + '</div>' : '<div class="display" style="font-size:30px">VS</div>') + '</div><div class="team"><div class="shield" style="width:54px;height:54px;font-size:20px">' + esc(U.initials(p.rival)) + '</div><b style="font-size:17px">' + esc(p.rival) + '</b></div></div>' +
-          '<div class="muted mt-s" style="font-size:12.5px">' + esc(p.sede || 'Cancha por definir') + (p.torneo ? '. ' + esc(p.torneo) : '') + '</div>' +
+          '<div class="muted mt-s" style="font-size:12.5px">' + esc(p.sede || 'Cancha por definir') + (p.torneo ? '. ' + esc(p.torneo) : '') + (nConv ? '. ' + nConv + ' convocados' : '') + '</div>' +
           (goles.length ? '<div class="mt-s" style="font-size:12.5px">Goles: ' + goles.map(g => esc(g.jugador) + " " + g.minuto + "'").join(' · ') + '</div>' : '') + '</div>' +
-          '<div class="row-wrap mt">' + (nConv ? '<span class="badge b-cyan">' + nConv + ' convocados</span>' : '') + (p.mvp ? '<span class="badge b-gold">Figura: ' + esc(p.mvp) + '</span>' : '') + '<span class="grow"></span>' +
+          '<div class="row-wrap mt">' + (p.mvp ? '<span class="badge b-gold">Figura: ' + esc(p.mvp) + '</span>' : '') + '<span class="grow"></span>' +
           (App.puedePlanilla(p) ? '<button class="btn btn-' + (fin ? 'ghost' : 'primary') + ' btn-sm" data-act="live" data-id="' + p.id + '">' + ico('live', 'width:15px') + (fin ? ' Planilla' : ' En vivo') + '</button>' : '') +
-          (App.can('cartas', 'e') && nConv ? '<button class="btn btn-ghost btn-sm" data-act="excusas" data-id="' + p.id + '">Excusas para estudios</button>' : '') + (App.puedeConvocar(p) && !fin ? '<button class="btn btn-' + (App.esDelegada() && !nConv ? 'primary' : 'ghost') + ' btn-sm" data-act="conv" data-id="' + p.id + '">Convocatoria</button>' + (nConv ? '<button class="btn btn-ghost btn-sm" data-act="alin" data-id="' + p.id + '">Alineación</button>' : '') : '') + (App.can('partidos', 'e') ? '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + p.id + '">Editar</button>' : '') +
+          (App.puedeConvocar(p) && !fin ? '<button class="btn btn-' + (App.esDelegada() && !nConv ? 'primary' : 'ghost') + ' btn-sm" data-act="conv" data-id="' + p.id + '">Convocatoria</button>' + (nConv ? '<button class="btn btn-ghost btn-sm" data-act="alin" data-id="' + p.id + '">Alineación</button>' : '') : '') + 
           (fin ? '<button class="btn btn-wa btn-sm" data-act="share" data-id="' + p.id + '">' + ico('wa', 'width:15px') + '</button>' : '') +
-          (App.can('partidos', 'e') ? '<button class="icon-btn" aria-label="Eliminar partido" data-act="del" data-id="' + p.id + '">✕</button>' : '') + '</div></div>';
+          (App.can('partidos', 'e') || (App.can('cartas', 'e') && nConv) ? '<button class="icon-btn" aria-label="Más opciones" data-act="mas" data-id="' + p.id + '">' + ico('puntos', 'width:20px') + '</button>' : '') + '</div></div>';
       }
       draw(); return draw;
     }
@@ -78,6 +78,9 @@
       }]
     });
   };
+  const mas = p => App.opciones('Contra ' + p.rival, [].concat(
+    App.can('cartas', 'e') && Object.keys(p.convocados || {}).length ? [['pen', 'Excusas para estudios de los convocados', () => App.nuevaCarta('excusa', Object.keys(p.convocados || {}).filter(id => App.atleta(id)), { partidoId: p.id })]] : [],
+    App.can('partidos', 'e') ? [['cal', 'Cambiar fecha, hora o cancha', () => App.partidoForm(p)], ['quitar', 'Eliminar partido', () => del(p), true]] : []));
   async function del(p) { if (!await UI.confirm('¿Eliminar el partido contra ' + p.rival + '? Se perderán sus estadísticas.', { danger: true, ok: 'Eliminar' })) return; await C.db.remove('partidos/' + p.id); App.audit('Eliminó partido', p.rival); UI.toast('Partido eliminado'); }
 
   App.convocatoria = p => convocatoria(p);
@@ -206,6 +209,14 @@
         });
       };
 
+  App.asistencia = t => asistencia(t);
+  function asistencia(t) {
+    const jug = plantel(t.categoria); const as = Object.assign({}, t.asistencia || {});
+    const body = document.createElement('div');
+    const d = () => { body.innerHTML = '<div class="row between mb"><span class="muted">' + Object.keys(as).length + ' de ' + jug.length + ' asistieron</span><button class="btn btn-ghost btn-sm" data-all>Marcar todos</button></div><div class="pick-grid">' + jug.map(s => '<button type="button" data-id="' + s.id + '" class="' + (as[s.id] ? 'sel' : '') + '"><b>' + (as[s.id] ? '✓' : (s.dorsal || '–')) + '</b><span>' + esc(shortName(s)) + ((t.confirmados || {})[s.id] === 'si' ? '<br><small style="color:#15803d;font-weight:700">Confirmó</small>' : (t.confirmados || {})[s.id] === 'no' ? '<br><small style="color:#b42318;font-weight:700">Avisó que no</small>' : '') + '</span></button>').join('') + '</div>'; $$('[data-id]', body).forEach(b => b.onclick = () => { if (as[b.dataset.id]) delete as[b.dataset.id]; else as[b.dataset.id] = true; d(); }); $('[data-all]', body).onclick = () => { jug.forEach(s => as[s.id] = true); d(); }; };
+    d();
+    UI.modal({ title: 'Asistencia · ' + U.fdate(t.fecha, 'short'), size: 'lg', body, actions: [{ label: 'Cancelar' }, { label: 'Guardar asistencia', cls: 'btn-primary', onClick: async () => { await C.db.update('entrenamientos/' + t.id, Object.fromEntries(jug.filter(s => !!as[s.id] !== !!(t.asistencia || {})[s.id]).map(s => ['asistencia/' + s.id, as[s.id] || null]))); UI.toast('Asistencia guardada'); } }] });
+  }
   App.views.entrenamientos = {
     title: 'Entrenamientos', mod: 'entrenamientos', sub: 'Sesiones y control de asistencia',
     render(el) {
@@ -219,22 +230,15 @@
         const pas = all.filter(t => t.fecha < U.today()).sort((a, b) => b.fecha.localeCompare(a.fecha));
         const row = t => {
           const d = U.parseDate(t.fecha); const n = Object.keys(t.asistencia || {}).length; const tot = plantel(t.categoria).length;
-          return '<div class="ev ev-s"><div class="datebox"><b>' + d.getDate() + '</b><span>' + U.MESES[d.getMonth()].slice(0, 3) + '</span></div><div class="info"><b>' + esc(t.tema || 'Entrenamiento') + '</b><span>' + esc(U.DIAS[d.getDay()]) + ' · ' + esc(t.hora || '') + ' · ' + esc(t.lugar || '') + (t.duracion ? ' · ' + t.duracion + ' min' : '') + '</span><div class="mt-s">' + App.catBadge(t.categoria) + (t.entrenador ? ' <span class="badge">' + esc(t.entrenador) + '</span>' : '') + '</div></div>' +
-            (att && (!fam || t.categoria === 'todas' || App.misCats().includes(t.categoria)) ? '<div class="row">' + (t.fecha >= U.today() ? '<span class="badge b-cyan" title="Confirmaron desde la app">' + Object.values(t.confirmados || {}).filter(v => v === 'si').length + ' confirm.</span>' : '<span class="badge ' + (n ? 'b-green' : '') + '">' + n + '/' + tot + '</span>') + '<button class="btn btn-ghost btn-sm" data-as="' + t.id + '">Asistencia</button></div>' : '') + (App.can('plan') && (edit || (App.S.data.plan || {}).sesiones && App.S.data.plan.sesiones[t.id]) ? '<a class="btn btn-ghost btn-sm" href="#/plan/sesion/' + t.id + '">Plan</a>' : '') + (edit ? '<button class="icon-btn" aria-label="Editar sesión" data-ed="' + t.id + '">✎</button>' : '') + '</div>';
+          return '<div class="ev ev-s"><div class="datebox"><b>' + d.getDate() + '</b><span>' + U.MESES[d.getMonth()].slice(0, 3) + '</span></div><div class="info"><b>' + esc(t.tema || 'Entrenamiento') + '</b><span>' + (t.fecha === U.today() ? 'Hoy' : esc(U.DIAS[d.getDay()])) + ', ' + esc(t.hora || '') + '. ' + esc(t.lugar || '') + '</span><span>' + esc(App.catName(t.categoria)) + (t.entrenador ? '. ' + esc(t.entrenador) : '') + '</span></div>' +
+            (att && (!fam || t.categoria === 'todas' || App.misCats().includes(t.categoria)) ? '<div class="row">' + (t.fecha >= U.today() ? (k => k ? '<span class="badge b-green" title="Confirmaron desde la app">' + k + ' van</span>' : '')(Object.values(t.confirmados || {}).filter(v => v === 'si').length) : '<span class="badge ' + (n ? 'b-green' : '') + '">' + n + '/' + tot + '</span>') + '<button class="btn btn-ghost btn-sm" data-as="' + t.id + '">Asistencia</button></div>' : '') + (App.can('plan') && (edit || (App.S.data.plan || {}).sesiones && App.S.data.plan.sesiones[t.id]) ? '<a class="btn btn-ghost btn-sm" href="#/plan/sesion/' + t.id + '">Plan</a>' : '') + (edit ? '<button class="icon-btn" aria-label="Editar sesión" data-ed="' + t.id + '">✎</button>' : '') + '</div>';
         };
         el.innerHTML = (fam ? '' : '<div class="mb">' + filtroCat(cat, 'Todas las categorías') + '</div>') + '<div class="grid g2"><div class="card"><div class="card-hd"><h3>Próximas sesiones</h3></div>' + (prox.map(row).join('') || '<div class="empty">No hay sesiones programadas</div>') + '</div>' +
-          '<div class="card"><div class="card-hd"><h3>Sesiones anteriores</h3></div>' + (pas.slice(0, 15).map(row).join('') || '<div class="empty">Sin historial</div>') + '</div></div>';
+          '<div class="card"><div class="card-hd"><h3>Sesiones anteriores</h3></div>' + (pas.slice(0, App.ui.entMas || 6).map(row).join('') || '<div class="empty">Sin historial</div>') + (pas.length > (App.ui.entMas || 6) ? '<button class="btn btn-ghost btn-block mt" data-mas>Ver más sesiones</button>' : '') + '</div></div>'; if ($('[data-mas]', el)) $('[data-mas]', el).onclick = () => { App.ui.entMas = (App.ui.entMas || 6) + 15; draw(); };
         if (!fam) $('[data-cat]', el).onchange = e => { App.ui.entCat = e.target.value; draw(); };
         $$('[data-as]', el).forEach(b => b.onclick = () => asistencia(Object.assign({ id: b.dataset.as }, S.data.entrenamientos[b.dataset.as])));
         $$('[data-ed]', el).forEach(b => b.onclick = () => App.sesionForm(Object.assign({ id: b.dataset.ed }, S.data.entrenamientos[b.dataset.ed])));
       };
-      function asistencia(t) {
-        const jug = plantel(t.categoria); const as = Object.assign({}, t.asistencia || {});
-        const body = document.createElement('div');
-        const d = () => { body.innerHTML = '<div class="row between mb"><span class="muted">' + Object.keys(as).length + ' de ' + jug.length + ' asistieron</span><button class="btn btn-ghost btn-sm" data-all>Marcar todos</button></div><div class="pick-grid">' + jug.map(s => '<button type="button" data-id="' + s.id + '" class="' + (as[s.id] ? 'sel' : '') + '"><b>' + (as[s.id] ? '✓' : (s.dorsal || '–')) + '</b><span>' + esc(shortName(s)) + ((t.confirmados || {})[s.id] === 'si' ? '<br><small style="color:#15803d;font-weight:700">Confirmó</small>' : (t.confirmados || {})[s.id] === 'no' ? '<br><small style="color:#b42318;font-weight:700">Avisó que no</small>' : '') + '</span></button>').join('') + '</div>'; $$('[data-id]', body).forEach(b => b.onclick = () => { if (as[b.dataset.id]) delete as[b.dataset.id]; else as[b.dataset.id] = true; d(); }); $('[data-all]', body).onclick = () => { jug.forEach(s => as[s.id] = true); d(); }; };
-        d();
-        UI.modal({ title: 'Asistencia · ' + U.fdate(t.fecha, 'short'), size: 'lg', body, actions: [{ label: 'Cancelar' }, { label: 'Guardar asistencia', cls: 'btn-primary', onClick: async () => { await C.db.update('entrenamientos/' + t.id, Object.fromEntries(jug.filter(s => !!as[s.id] !== !!(t.asistencia || {})[s.id]).map(s => ['asistencia/' + s.id, as[s.id] || null]))); UI.toast('Asistencia guardada'); } }] });
-      }
       draw(); return draw;
     }
   };

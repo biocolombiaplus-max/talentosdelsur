@@ -15,7 +15,7 @@
     const hint = $('span', box);
     const size = () => {
       const r = cv.getBoundingClientRect(); if (!r.width || r.width === w0) return; const old = dirty ? cv.toDataURL() : null, d = window.devicePixelRatio || 1; w0 = r.width;
-      cv.width = r.width * d; cv.height = r.height * d; x.scale(d, d); x.lineWidth = 3; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#17120d';
+      cv.width = r.width * d; cv.height = r.height * d; x.scale(d, d); x.lineWidth = 3; x.lineCap = x.lineJoin = 'round'; x.strokeStyle = '#0b1811';
       if (old) U.loadImage(old).then(i => x.drawImage(i, 0, 0, r.width, r.height));
     };
     const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };

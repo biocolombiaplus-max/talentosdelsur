@@ -11,7 +11,7 @@
     b.addEventListener('click', e => { // en la vista previa la plataforma abre encima del formulario
       if (!C.PREVIEW) return; e.preventDefault(); localStorage.setItem(CFG.ID + '_demo_session', 'admin@demo.club');
       if (window.self !== window.top && window.frameElement) { location.href = 'app.html'; return; }
-      const f = document.createElement('iframe'); f.src = 'app.html'; f.title = 'Plataforma del club'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999;background:#17120d'; document.body.style.overflow = 'hidden'; document.body.appendChild(f);
+      const f = document.createElement('iframe'); f.src = 'app.html'; f.title = 'Plataforma del club'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999;background:#0b1811'; document.body.style.overflow = 'hidden'; document.body.appendChild(f);
     });
   }); }
   let clubPhone = CFG.CLUB.whatsappAdmin;

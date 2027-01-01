@@ -9,11 +9,10 @@
 <meta property="og:site_name" content="Fundación Deportiva Talentos del Sur"><meta property="og:title" content="Plataforma · Talentos del Sur">
 <meta property="og:description" content="Gestión deportiva y administrativa del club.">
 <meta property="og:url" content="https://talentosdelsur.vercel.app/app.html"><meta property="og:image" content="https://talentosdelsur.vercel.app/assets/og-2027.jpg"><meta property="og:image:secure_url" content="https://talentosdelsur.vercel.app/assets/og-2027.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Escudo de Talentos del Sur. Inscripción 2027"><meta name="twitter:image" content="https://talentosdelsur.vercel.app/assets/og-2027.jpg"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#17120d">
+<meta name="theme-color" content="#0b1811">
 <link rel="icon" type="image/png" href="assets/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png"><meta name="apple-mobile-web-app-title" content="Talentos del Sur"><meta name="application-name" content="Talentos del Sur"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/pro.css"><link rel="stylesheet" href="css/tds.css">
+<link rel="preload" href="assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/titular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/pro.css"><link rel="stylesheet" href="css/tds.css"><link rel="stylesheet" href="css/diseno.css">
 </head>
 <body class="pro">
 
@@ -49,7 +48,8 @@
 <div id="shell" class="shell hidden">
   <aside id="side" class="side">
     <div class="brand"><img src="assets/escudo-256.png" alt=""><div><b>Talentos del Sur</b><span>Temporada 2027</span></div></div>
-    <nav id="nav" class="nav"></nav>
+    <button type="button" class="side-q" data-buscar><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Buscar</span><kbd>Ctrl K</kbd></button>
+    <nav id="nav" class="nav" aria-label="Menú"></nav>
     <div class="side-foot">
       <div class="me" id="me"></div>
       <button class="btn btn-ghost btn-sm btn-block" type="button" data-instalar>Descargar la app</button>
@@ -59,11 +59,12 @@
   <div class="side-ov" id="sideOv"></div>
   <main class="main">
     <header class="topbar">
-      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menú">☰</button>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menú"><img src="assets/escudo-256.png" alt=""></button>
       <div class="tb-title"><h2 id="viewTitle">Inicio</h2><span id="viewSub" class="muted"></span></div>
-      <div class="tb-actions" id="tbActions"></div>
+      <span id="demoBar" class="prueba hidden" title="Nombres y montos de ejemplo, guardados solo en este navegador">Versión de prueba</span>
+      <div class="tb-actions" id="tbActions"></div><button class="icon-btn tb-lupa" type="button" data-buscar aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
     </header>
-    <div id="demoBar" class="demo-banner demo-pill hidden">Versión de prueba: nombres y montos de ejemplo, guardados solo en este navegador</div>
+    <div class="red-no" role="status">Sin conexión. Puedes consultar, pero espera a que vuelva para guardar.</div>
     <div id="instala" class="ins-c hidden"><img src="assets/icon-192.png" alt=""><div><b>Lleva el club en tu teléfono</b><span>Queda con el escudo, como cualquier app.</span></div><button class="btn btn-primary btn-sm" type="button" data-instalar>Descargar</button><button class="ins-x" type="button" id="instalaNo" aria-label="Ocultar este aviso">✕</button></div>
     <section id="view" class="view"></section>
   </main>
@@ -88,6 +89,7 @@
 <script src="js/patrocinadores.js"></script><script src="js/grupo.js"></script><script src="js/inventario.js"></script><script src="js/organigrama.js"></script>
 <script src="js/nutricion.js"></script><script src="js/cartas-texto.js"></script><script src="js/cartas.js"></script><script src="js/informe-calculo.js"></script><script src="js/informes.js"></script><script src="js/familia.js"></script>
 <script src="js/sistema.js"></script>
+<script src="js/hoy.js"></script><script src="js/buscar.js"></script>
 <script src="js/instalar.js"></script>
 <script>window.App.boot();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>

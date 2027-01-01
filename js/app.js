@@ -8,6 +8,7 @@
 
   /* ───────── Íconos ───────── */
   const P = {
+    puntos: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>', quitar: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', filtro: '<path d="M4 6h16M7 12h10M10 18h4"/>', abre: '<path d="m9 6 6 6-6 6"/>', lupa: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
     ball: '<circle cx="12" cy="12" r="10"/><path d="m12 7 4 3-1.5 5h-5L8 10z"/><path d="M12 2v5M16 10l5-1.5M14.5 15l3 4.5M9.5 15l-3 4.5M8 10 3 8.5"/>',
@@ -52,38 +53,46 @@
   window.App = App;
   const S = App.S;
 
+  const fam = () => S.rol === 'representante';
   const NAV = [
-    { g: 'Club' },
+    { g: '' },
     { id: 'inicio', label: 'Inicio', icon: 'home', mod: 'inicio' },
-    { id: 'grupo', get label() { return App.esDelegada() ? 'Mi equipo' : 'Equipos y delegadas'; }, corto: 'Equipo', icon: 'whistle', mod: 'grupo', menu: () => !App.esDelegada() && S.rol !== 'logistica' },
+    { id: 'dashboard', label: 'Inicio', icon: 'home', mod: 'dashboard' },
+    { id: 'grupo', label: 'Mi equipo', corto: 'Equipo', icon: 'whistle', mod: 'grupo', si: () => App.esDelegada() },
     { id: 'cuenta', label: 'Estado de cuenta', corto: 'Cuenta', icon: 'wallet', mod: 'cuenta' },
-    { id: 'patrocinadores', label: 'Patrocinadores', corto: 'Beneficios', icon: 'star', mod: 'patrocinadores', resalta: () => S.rol === 'representante', menu: () => S.rol !== 'representante' || App.esDelegada(), count: () => App.beneficiosNuevos() },
-    { id: 'dashboard', label: 'Resumen', icon: 'home', mod: 'dashboard' },
+    { id: 'patrocinadores', label: 'Beneficios', icon: 'star', mod: 'patrocinadores', si: fam, count: () => App.beneficiosNuevos() },
+    { g: 'Atletas', icon: 'users' },
     { id: 'atletas', label: 'Atletas', icon: 'users', mod: 'atletas', count: () => App.can('atletas', 'e') ? App.pendientes().length : 0 },
-    { id: 'fichas', label: 'Revisar y firmar', icon: 'pen', mod: 'config', menu: true, count: () => App.porRevisar().length },
-    { id: 'cumples', label: 'Cumpleaños', icon: 'gift', mod: 'atletas', menu: true, count: () => App.cumples(0).filter(o => !o.listo).length },
-    { g: 'Administrativo' },
+    { id: 'fichas', label: 'Revisar y firmar', icon: 'pen', mod: 'config', count: () => App.porRevisar().length },
+    { id: 'nutricion', get label() { return fam() ? 'Crecimiento' : 'Nutrición'; }, icon: 'regla', mod: 'nutricion' },
+    { id: 'informes', get label() { return fam() ? 'Informe mensual' : 'Informes mensuales'; }, icon: 'report', mod: 'informes' },
+    { id: 'cumples', label: 'Cumpleaños', icon: 'gift', mod: 'atletas', count: () => App.cumples(0).filter(o => !o.listo).length },
+    { g: 'Finanzas', icon: 'wallet' },
     { id: 'cobranza', label: 'Cobranza', icon: 'wallet', mod: 'cobranza', count: () => App.reportes ? App.reportes().length : 0 },
-    { id: 'nomina', label: 'Nómina', icon: 'team', mod: 'nomina', menu: true, count: () => App.nominaPendientes() },
     { id: 'gastos', label: 'Gastos', icon: 'receipt', mod: 'gastos', count: () => App.fijosVencidos() },
-    { id: 'inventario', label: 'Inventario', icon: 'box', mod: 'inventario', menu: () => S.rol !== 'logistica', count: () => App.invAvisos() },
-    { id: 'organigrama', label: 'Organigrama', icon: 'org', mod: 'organigrama', menu: true },
-    { id: 'documentos', label: 'Documentos', icon: 'doc', mod: 'documentos' },
-    { id: 'cartas', get label() { return S.rol === 'representante' ? 'Documentos y firmas' : 'Cartas y firmas'; }, icon: 'pen', mod: 'cartas', menu: true, count: () => App.cartasPorFirmar ? App.cartasPorFirmar().length : 0 },
-    { g: 'Deportivo' },
-    { id: 'nutricion', get label() { return S.rol === 'representante' ? 'Crecimiento' : 'Nutrición'; }, icon: 'regla', mod: 'nutricion', menu: () => S.rol === 'representante' || App.can('cobranza') || App.can('plan', 'e') },
-    { id: 'informes', get label() { return S.rol === 'representante' ? 'Informe mensual' : 'Informes mensuales'; }, icon: 'report', mod: 'informes', menu: true },
-    { id: 'torneos', label: 'Torneos', icon: 'trophy', mod: 'torneos', menu: () => App.can('nutricion') && !App.can('cobranza') },
+    { id: 'nomina', label: 'Nómina', icon: 'team', mod: 'nomina', count: () => App.nominaPendientes() },
+    { g: 'Fútbol', icon: 'ball' },
     { id: 'partidos', label: 'Partidos', icon: 'ball', mod: 'partidos' },
-    { id: 'plan', label: 'Plan de entrenamiento', corto: 'Plan', icon: 'plan', mod: 'plan', menu: () => App.can('cobranza') },
-    { id: 'entrenamientos', label: 'Entrenamientos', icon: 'train', mod: 'entrenamientos' },
-    { id: 'envivo', label: 'Planilla en vivo', icon: 'live', mod: 'envivo', menu: () => App.esDelegada() },
+    { id: 'entrenamientos', label: 'Entrenamientos', corto: 'Sesiones', icon: 'train', mod: 'entrenamientos' },
+    { id: 'plan', label: 'Plan de entrenamiento', corto: 'Plan', icon: 'plan', mod: 'plan' },
+    { id: 'envivo', label: 'Planilla en vivo', icon: 'live', mod: 'envivo' },
     { id: 'estadisticas', label: 'Estadísticas', icon: 'chart', mod: 'estadisticas' },
-    { g: 'Sistema' },
+    { id: 'torneos', label: 'Torneos', icon: 'trophy', mod: 'torneos' },
+    { id: 'grupo', label: 'Equipos y delegadas', corto: 'Equipos', icon: 'whistle', mod: 'grupo', si: () => !App.esDelegada() },
+    { g: 'Club', icon: 'shield' },
+    { id: 'organigrama', label: 'Organigrama', icon: 'org', mod: 'organigrama' },
+    { id: 'inventario', label: 'Inventario', icon: 'box', mod: 'inventario', count: () => App.invAvisos() },
+    { id: 'documentos', label: 'Documentos', icon: 'doc', mod: 'documentos' },
+    { id: 'cartas', get label() { return fam() ? 'Documentos y firmas' : 'Cartas y firmas'; }, icon: 'pen', mod: 'cartas', count: () => App.cartasPorFirmar ? App.cartasPorFirmar().length : 0 },
+    { id: 'patrocinadores', label: 'Patrocinadores', icon: 'star', mod: 'patrocinadores', si: () => !fam() },
+    { g: 'Ajustes', icon: 'gear' },
     { id: 'usuarios', label: 'Usuarios y permisos', icon: 'shield', mod: 'usuarios' },
     { id: 'config', label: 'Configuración', icon: 'gear', mod: 'config' },
     { id: 'perfil', label: 'Mi cuenta', icon: 'user', mod: 'perfil' }
   ];
+  /* Los cuatro accesos que cada perfil usa a diario, abajo en el teléfono */
+  const ABAJO = { super: 'dashboard atletas cobranza partidos', admin: 'dashboard atletas cobranza gastos', deportivo: 'dashboard atletas plan partidos', planificacion: 'dashboard plan entrenamientos partidos', entrenador: 'dashboard entrenamientos plan atletas', logistica: 'dashboard inventario grupo partidos', representante: 'inicio cuenta patrocinadores partidos', delegada: 'inicio grupo cuenta partidos' };
+  const PADRE = { atleta: 'atletas', revisar: 'fichas' };
 
   App.can = (mod, lvl) => C.can(S.me ? S.me.rol : S.rol, mod, lvl);
   App.list = k => U.list(S.data[k]);
@@ -95,7 +104,7 @@
   App.hermanosHTML = (a, base) => { const l = App.hermanos(a); return l.length ? '<p class="hermanos">' + (l.length > 1 ? 'Hermanos: ' : 'Hermano o hermana: ') + l.map(h => '<a href="#/' + (base && App.sinFirma(h) ? base : 'atleta') + '/' + h.id + '">' + esc(U.fullName(h)) + '</a>').join(', ') + '</p>' : ''; };
   App.atleta = id => { const a = (S.data.atletas || {})[id]; return a ? Object.assign({ id }, a) : null; };
   App.catName = id => id === 'todas' ? 'Todas las categorías' : C.catLabel(id);
-  App.catBadge = id => { const c = C.catById(id), k = c ? c.color : '#3d342a'; return '<span class="badge" style="background:' + k + '1f;color:' + k + '">' + esc(App.catName(id)) + '</span>'; };
+  App.catBadge = id => '<span class="badge b-cat">' + esc(App.catName(id)) + '</span>';
   App.cfg = () => Object.assign({}, CFG.FINANZAS, CFG.CLUB, S.data.config || {});
   App.avatar = (s, cls = '') => '<span class="avatar ' + cls + '">' + (s && s.foto ? '<img src="' + s.foto + '" alt="">' : esc(U.initials(U.fullName(s || {}) || (s && s.nombre)))) + '</span>';
   App.estadoBadge = e => ({ activo: '<span class="badge b-green">Activo</span>', pendiente: '<span class="badge b-gold">Por aprobar</span>', inactivo: '<span class="badge">Inactivo</span>', rechazado: '<span class="badge b-red">Rechazado</span>' }[e] || '<span class="badge">' + esc(e || '—') + '</span>');
@@ -176,13 +185,20 @@
     });
   };
   $('#logoutBtn').onclick = () => C.auth.logout();
-  $('#menuBtn').onclick = () => { $('#side').classList.add('open'); $('#sideOv').classList.add('open'); };
+  $('#menuBtn').onclick = () => App.mapa();
+  $$('[data-buscar]').forEach(b => b.onclick = () => App.buscador());
   $('#sideOv').onclick = closeSide;
   function closeSide() { $('#side').classList.remove('open'); $('#sideOv').classList.remove('open'); }
 
   /* ───────── Suscripciones según rol ───────── */
   function cleanup() { App.unsubs.forEach(f => f()); App.unsubs = []; S.data = {}; }
-  const rerender = U.debounce(() => { (App.hooks || []).forEach(h => { try { h(); } catch (e) { console.warn(e); } }); if (App.refresh) { try { App.refresh(); } catch (e) { console.error(e); } } buildNav(); }, 120);
+  let tecleo = 0; addEventListener('input', e => { if (e.target.closest && e.target.closest('#view')) tecleo = Date.now(); }, true); addEventListener('change', () => { tecleo = 0; }, true);
+  const rerender = U.debounce(() => {
+    const f = document.activeElement, v = $('#view'); // no interrumpe a quien está escribiendo
+    if (f && v && v.contains(f) && /^(INPUT|TEXTAREA)$/.test(f.tagName) && Date.now() - tecleo < 1500) return rerender();
+    (App.hooks || []).forEach(h => { try { h(); } catch (e) { console.warn(e); } });
+    if (App.refresh) { try { App.refresh(); } catch (e) { console.error(e); } } buildNav();
+  }, 120);
   App.rerender = () => rerender();
   function sub(key, path) { App.unsubs.push(C.db.on(path, v => { S.data[key] = v || {}; rerender(); })); }
 
@@ -210,42 +226,60 @@
   }
 
   function navItems() {
-    const sinHijos = App.esDelegada() && !Object.keys(S.me.atletas || {}).length; return NAV.filter(n => n.g || (App.can(n.mod) && !(sinHijos && ['inicio', 'cuenta', 'nutricion', 'informes', 'cartas'].includes(n.id))));
+    const sinHijos = App.esDelegada() && !Object.keys(S.me.atletas || {}).length;
+    return NAV.filter(n => n.g != null || (App.can(n.mod) && (!n.si || n.si()) && !(sinHijos && ['inicio', 'cuenta', 'nutricion', 'informes', 'cartas'].includes(n.id))));
   }
+  const cuenta = n => { try { return n.count ? n.count() : 0; } catch (e) { return 0; } };
+  /* Secciones con sus pantallas, para el menú, el buscador y la hoja “Más” */
+  App.secciones = () => { const o = []; navItems().forEach(n => n.g != null ? o.push({ g: n.g, icon: n.icon, l: [] }) : o[o.length - 1].l.push(n)); return o.filter(x => x.l.length); };
+  let abierta = null, pintado = '';
   function buildNav() {
-    const items = navItems(); const cur = (location.hash.split('/')[1] || '');
-    let html = ''; let pendingGroup = null;
-    items.forEach(n => {
-      if (n.g) { pendingGroup = n.g; return; }
-      if (pendingGroup) { html += '<div class="grp">' + pendingGroup + '</div>'; pendingGroup = null; }
-      const c = n.count ? n.count() : 0;
-      html += '<a href="#/' + n.id + '" class="' + ((cur === n.id || (cur === 'atleta' && n.id === 'atletas')) ? 'on' : '') + (n.resalta && n.resalta() ? ' resalta' : '') + '">' + ico(n.icon) + '<span>' + n.label + '</span>' + (c ? '<span class="cnt">' + c + '</span>' : '') + '</a>';
-    });
-    $('#nav').innerHTML = html;
-    const bn = items.filter(n => !n.g && !(typeof n.menu === 'function' ? n.menu() : n.menu)).slice(0, 4);
-    $('#bottomNav').innerHTML = bn.map(n => '<a href="#/' + n.id + '" class="' + ((cur === n.id || (cur === 'atleta' && n.id === 'atletas')) ? 'on' : '') + (n.resalta && n.resalta() ? ' resalta' : '') + '">' + ico(n.icon) + (n.resalta && n.count() ? '<i class="bn-n">' + n.count() + '</i>' : '') + '<span>' + (n.corto || n.label.split(' ')[0]) + '</span></a>').join('') + '<a href="javascript:void 0" id="moreBtn">' + ico('menu') + '<span>Más</span></a>';
-    $('#moreBtn').onclick = () => $('#menuBtn').click();
+    if (!S.me) return; const cur = location.hash.split('/')[1] || '', es = n => cur === n.id || PADRE[cur] === n.id, sec = App.secciones(), corto = sec.reduce((t, x) => t + x.l.length, 0) <= 13;
+    const item = n => { const c = cuenta(n); return '<a href="#/' + n.id + '"' + (es(n) ? ' class="on" aria-current="page"' : '') + '>' + ico(n.icon) + '<span>' + n.label + '</span>' + (c ? '<span class="cnt">' + c + '</span>' : '') + '</a>'; };
+    const aqui = sec.find(x => x.g && x.l.some(es)), ver = abierta == null ? (aqui || {}).g : abierta;
+    let html = sec.map(x => {
+      if (!x.g) return x.l.map(item).join(''); if (corto) return '<div class="grp">' + x.g + '</div>' + x.l.map(item).join('');
+      const c = x.l.reduce((t, n) => t + cuenta(n), 0), si = x.g === ver;
+      return '<button type="button" class="sec' + (si ? ' si' : '') + (x === aqui ? ' aqui' : '') + '" data-sec="' + x.g + '" aria-expanded="' + si + '">' + ico(x.icon) + '<span>' + x.g + '</span>' + (c && !si ? '<span class="cnt">' + c + '</span>' : '') + ico('abre') + '</button>' + (si ? '<div class="sub">' + x.l.map(item).join('') + '</div>' : '');
+    }).join('');
+    const todos = sec.flatMap(x => x.l), bn = (ABAJO[S.me.rol] || '').split(' ').map(id => todos.find(n => n.id === id)).filter(Boolean); todos.forEach(n => { if (bn.length < 4 && !bn.includes(n)) bn.push(n); });
+    const otros = todos.filter(n => !bn.includes(n)).reduce((t, n) => t + cuenta(n), 0);
+    const abajo = bn.map(n => { const c = cuenta(n); return '<a href="#/' + n.id + '"' + (es(n) ? ' class="on" aria-current="page"' : '') + '><i class="bn-i">' + ico(n.icon) + (c ? '<i class="bn-n">' + c + '</i>' : '') + '</i><span>' + (n.corto || n.label) + '</span></a>'; }).join('') + '<a href="javascript:void 0" id="moreBtn"' + (bn.some(es) ? '' : ' class="on"') + '><i class="bn-i">' + ico('menu') + (otros ? '<i class="bn-p"></i>' : '') + '</i><span>Más</span></a>';
+    if (pintado === html + abajo) return; pintado = html + abajo;
+    $('#nav').innerHTML = html; $('#bottomNav').innerHTML = abajo;
+    $$('#nav [data-sec]').forEach(b => b.onclick = () => { abierta = b.dataset.sec === ver ? '' : b.dataset.sec; buildNav(); });
+    $('#moreBtn').onclick = () => App.mapa();
   }
 
+  const altura = {}; let previa = '';
   function route() {
-    closeSide(); $$('.modal-ov').forEach(m => m.remove());
+    closeSide(); UI.cerrarTodo(); abierta = null;
     const parts = location.hash.replace(/^#\/?/, '').split('/');
     let id = parts[0];
     const def = App.esDelegada() && !Object.keys(S.me.atletas || {}).length ? 'grupo' : S.rol === 'representante' ? 'inicio' : 'dashboard'; if (def === 'grupo' && id === 'inicio') id = '';
     if (!id || !App.views[id] || !App.can(App.views[id].mod || id)) id = def;
     if (('#/' + id) !== '#/' + parts[0]) { history.replaceState(null, '', '#/' + id + (parts[1] && id === parts[0] ? '/' + parts[1] : '')); }
-    const v = App.views[id];
+    const v = App.views[id], ruta = location.hash, antes = previa; previa = ruta;
     App.current = id; App.setActions('');
-    document.body.classList.toggle('no-top', !!v.hideTop);
-    $('#viewTitle').textContent = typeof v.title === 'function' ? v.title() : v.title;
+    const titulo = typeof v.title === 'function' ? v.title() : v.title; document.body.dataset.vista = id;
+    document.title = titulo + ' · ' + CFG.CLUB.nombreCorto; $('#viewTitle').textContent = titulo;
     $('#viewSub').textContent = v.sub ? (typeof v.sub === 'function' ? v.sub() : v.sub) : '';
-    const el = $('#view'); el.innerHTML = '';
+    const el = $('#view'); el.innerHTML = ''; el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra');
     App.refresh = null;
     try { const r = v.render(el, parts.slice(1)); App.refresh = typeof r === 'function' ? r : () => { el.innerHTML = ''; const rr = v.render(el, parts.slice(1)); if (typeof rr === 'function') App.refresh = rr; }; }
-    catch (e) { console.error(e); el.innerHTML = '<div class="empty">Ocurrió un error mostrando este módulo.</div>'; }
-    if (App.alNavegar) App.alNavegar(id); buildNav(); window.scrollTo(0, 0);
+    catch (e) { console.error(e); el.innerHTML = '<div class="card empty"><b>No se pudo abrir esta pantalla.</b><br>Tus datos están a salvo.<br><button class="btn btn-primary mt" onclick="location.reload()">Volver a intentar</button></div>'; }
+    if (App.alNavegar) App.alNavegar(id); buildNav();
+    // Al volver de un detalle, la lista queda donde estaba
+    const de = antes.split('/')[1] || '', vuelve = antes !== ruta && (PADRE[de] === id || (de === id && antes.startsWith(ruta + '/')));
+    window.scrollTo(0, vuelve && altura[ruta] || 0);
   }
+  addEventListener('scroll', () => { if (previa === location.hash) altura[previa] = scrollY; }, { passive: true });
   window.addEventListener('hashchange', () => { if (S.user && S.me) route(); });
+
+  /* ───────── Conexión y fallas ───────── */
+  const red = () => { document.body.classList.toggle('sin-red', !navigator.onLine); }; addEventListener('offline', red); addEventListener('online', () => { red(); UI.toast('Conexión recuperada'); }); red();
+  let avisado = 0; const falla = e => { if (!e || Date.now() - avisado < 6000) return; avisado = Date.now(); UI.toast(UI.fallo(e), 'err', 5000); };
+  addEventListener('unhandledrejection', e => falla(e.reason));
 
   /* ───────── Utilidades de módulos ───────── */
   App.nextEvents = (cat, n = 6, aid) => {
@@ -256,14 +290,15 @@
   };
   App.result = p => p.gf > p.gc ? 'W' : p.gf < p.gc ? 'L' : 'D';
   App.evRow = e => {
-    const d = U.parseDate(e.fecha);
-    const box = '<div class="datebox"><b>' + d.getDate() + '</b><span>' + U.MESES[d.getMonth()].slice(0, 3) + '</span></div>';
-    if (e._t === 'entreno') return '<div class="ev">' + box + '<div class="info"><b>' + esc(e.tema || 'Entrenamiento') + '</b><span>' + esc(U.DIAS[d.getDay()]) + ' · ' + esc(e.hora || '') + ' · ' + esc(e.lugar || '') + '</span><div class="mt-s">' + App.catBadge(e.categoria) + '</div></div><span class="badge b-cyan">Entrenamiento</span></div>';
-    const fin = e.estado === 'finalizado';
-    return '<div class="ev">' + box + '<div class="info"><b>' + (e.local ? CFG.CLUB.nombreCorto + ' vs ' : '') + esc(e.rival) + (e.local ? '' : ' vs ' + CFG.CLUB.nombreCorto) + '</b><span>' + esc(U.DIAS[d.getDay()]) + ' · ' + esc(e.hora || '') + ' · ' + esc(e.sede || '') + '</span><div class="mt-s">' + App.catBadge(e.categoria) + ' <span class="badge">' + esc(e.tipo || '') + '</span></div></div>' +
-      (fin ? '<span class="score res-' + App.result(e) + '">' + e.gf + ' - ' + e.gc + '</span>' : e.estado === 'en_vivo' ? '<span class="badge b-red"><span class="live-dot"></span> En vivo</span>' : '<span class="badge b-orange">Programado</span>') + '</div>';
+    const d = U.parseDate(e.fecha), h = U.today(), ent = e._t === 'entreno', fin = e.estado === 'finalizado';
+    const cuando = e.fecha === h ? 'Hoy' : U.DIAS[d.getDay()];
+    const box = '<div class="datebox' + (e.fecha === h ? ' hoy' : '') + '"><b>' + d.getDate() + '</b><span>' + U.MESES[d.getMonth()].slice(0, 3) + '</span></div>';
+    return '<div class="ev">' + box + '<div class="info"><b>' + (ent ? esc(e.tema || 'Entrenamiento') : (e.local ? CFG.CLUB.nombreCorto + ' vs ' : '') + esc(e.rival) + (e.local ? '' : ' vs ' + CFG.CLUB.nombreCorto)) + '</b><span>' + [cuando + (e.hora ? ', ' + e.hora : ''), ent ? e.lugar : e.sede].filter(Boolean).map(esc).join('. ') + '</span><span>' + esc(App.catName(e.categoria)) + '. ' + (ent ? 'Entrenamiento' : esc(e.tipo || 'Partido')) + '</span></div>' +
+      (fin ? '<span class="score res-' + App.result(e) + '">' + e.gf + ' - ' + e.gc + '</span>' : e.estado === 'en_vivo' ? '<span class="badge b-red"><span class="live-dot"></span> En vivo</span>' : '') + '</div>';
   };
-  App.kpi = (lbl, val, foot, icon, color, accent) => '<div class="card kpi' + (accent ? ' accent' : '') + '"><div class="ico" style="background:' + color + '22;color:' + color + '">' + ico(icon) + '</div><div class="lbl">' + lbl + '</div><div class="val">' + val + '</div><div class="foot">' + (foot || '') + '</div></div>';
+  /* Acciones secundarias en una hoja, para no llenar cada fila de botones */
+  App.opciones = (title, l) => UI.modal({ title, size: 'sm', body: '<div class="ops">' + l.map((x, i) => '<button type="button" data-o="' + i + '"' + (x[3] ? ' class="mal"' : '') + '>' + ico(x[0]) + '<span>' + esc(x[1]) + '</span></button>').join('') + '</div>', onOpen: (ov, close) => $$('[data-o]', ov).forEach(b => b.onclick = () => { close(); setTimeout(l[+b.dataset.o][2], 260); }) });
+  App.kpi = (lbl, val, foot, icon, color, accent) => '<div class="card kpi' + (accent ? ' accent' : '') + '"><div class="lbl">' + lbl + '</div><div class="val">' + val + '</div><div class="foot">' + (foot || '') + '</div></div>';
   App.money = U.money;
   App.priv = () => S.data.privado || {};
   App.empty = (t, extra) => '<div class="empty">' + esc(t) + (extra || '') + '</div>';

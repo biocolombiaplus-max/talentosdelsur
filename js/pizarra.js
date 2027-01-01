@@ -52,7 +52,7 @@
   }
   function svg(e, o = {}) {
     const T = trama(e), pos = o.fin ? T.fin : null, F = T.F.slice().sort((a, b) => ORD.indexOf(a.k) - ORD.indexOf(b.k));
-    return '<svg class="pz" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(e.t || 'Pizarra') + '"><style>.pz-t{fill:#fff;text-anchor:middle;font-family:"Saira Condensed",Arial,sans-serif}</style>' + campo(e) + '<g class="pz-as">' + T.pasos.map((p, i) => p.l.map(m => flecha(m, i)).join('')).join('') + '</g><g class="pz-fs">' + F.map(f => figura(f, pos ? pos[f.id] : [f.x, f.y])).join('') + '</g></svg>';
+    return '<svg class="pz" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(e.t || 'Pizarra') + '"><style>.pz-t{fill:#fff;text-anchor:middle;font-family:"Titular",Arial,sans-serif}</style>' + campo(e) + '<g class="pz-as">' + T.pasos.map((p, i) => p.l.map(m => flecha(m, i)).join('')).join('') + '</g><g class="pz-fs">' + F.map(f => figura(f, pos ? pos[f.id] : [f.x, f.y])).join('') + '</g></svg>';
   }
 
   /* ── Reproductor ── */

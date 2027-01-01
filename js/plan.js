@@ -24,7 +24,7 @@
   const selCat = () => '<select class="cat-sel" id="plc" aria-label="Categoría">' + App.opts(App.catOpts(), ui.cat) + '</select>';
   /* Reparto en una sola barra con sus nombres debajo */
   const barra = l => { const t = l.reduce((a, x) => a + x.min, 0); return t ? '<div class="pl-bar" role="img" aria-label="' + l.map(x => P.FOCOS[x.id].t + ' ' + x.pct + '%').join(', ') + '">' + l.filter(x => x.min).map(x => '<i style="flex:' + x.min + ';background:' + P.FOCOS[x.id].c + '" title="' + P.FOCOS[x.id].t + ': ' + x.min + ' min"></i>').join('') + '</div><div class="pl-ley">' + l.map(x => '<span><i style="background:' + P.FOCOS[x.id].c + '"></i>' + P.FOCOS[x.id].t + ' <b>' + x.pct + '%</b></span>').join('') + '</div>' : ''; };
-  const CB = { charla: '#8b8173', trabajo: '', agua: '#5db3e6', juego: '#6b6459', calma: '#c9bfae' };
+  const CB = { charla: '#79857f', trabajo: '', agua: '#5db3e6', juego: '#5c6862', calma: '#b6c2bc' };
   const tira = s => '<div class="pl-tira" aria-hidden="true">' + s.bloques.map(b => '<i style="flex:' + b.min + ';background:' + (CB[b.tipo] || P.FOCOS[s.foco].c) + '"></i>').join('') + '</div>';
   const portada = s => { const b = s.bloques.filter(x => x.ej && x.ej.length && x.tipo === 'trabajo').sort((a, c) => c.min - a.min)[0] || s.bloques.find(x => x.ej && x.ej.length); return b && ej([].concat(b.ej)[0]) || ej(P.PRIN[s.foco]); };
   App.plan = { P, ui, pl, edit, sesion, propios, ej, edad, linea, jug, mas, dela, corto, tema, plural, chip, selCat, barra, tira, portada, catIni, tabs: {} };

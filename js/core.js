@@ -142,7 +142,7 @@
     entrenador:    { nombre: 'Entrenador',                  color: '#1d6fa8', desc: 'Sus sesiones, asistencia, convocatorias y planilla del partido.' },
     logistica:     { nombre: 'Logística',                   color: '#a0490b', desc: 'Inventario, viajes y gastos de los equipos. No ve fichas, mensualidades ni datos médicos.' },
     delegada:      { nombre: 'Delegada de equipo',          color: '#a3195b', desc: 'Apoya a un grupo: convoca, pasa asistencia, lleva la planilla del partido y la caja del equipo, y rinde cuentas a los padres. No ve fichas ni mensualidades de otros.' },
-    representante: { nombre: 'Representante',               color: '#3d342a', desc: 'Padre, madre o tutor: ficha, agenda y estado de cuenta de sus hijos.' }
+    representante: { nombre: 'Representante',               color: '#1f4631', desc: 'Padre, madre o tutor: ficha, agenda y estado de cuenta de sus hijos.' }
   };
   // 'e' = editar, 'v' = ver, ausente = sin acceso
   const PERMS = {
@@ -319,23 +319,49 @@
       wrap.appendChild(t); requestAnimationFrame(() => t.classList.add('in'));
       setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 300); }, ms);
     },
+    _n: 0, _abiertas: [],
+    cerrarTodo() { UI._abiertas.slice().forEach(v => v.close()); },
+    // Mensaje claro para cualquier falla al guardar o leer
+    fallo(e) {
+      const t = ((e && (e.code || '')) + ' ' + ((e && e.message) || '')).toLowerCase();
+      if (/permission/.test(t)) return 'Tu perfil no tiene permiso para hacer este cambio.';
+      if (/quota/.test(t)) return 'El teléfono no tiene espacio para guardar. Libera espacio e inténtalo de nuevo.';
+      if (/network|fetch|timeout|disconnect|unavailable/.test(t)) return 'No hay buena conexión. Inténtalo de nuevo.';
+      return e && e.message && !e.code && e.constructor === Error ? e.message : 'No se pudo completar. Inténtalo de nuevo.';
+    },
     modal({ title, body, actions = [], size = '', onOpen }) {
       const ov = document.createElement('div'); ov.className = 'modal-ov';
       ov.innerHTML = '<div class="modal ' + size + '" role="dialog" aria-modal="true"><div class="modal-hd"><h3>' + U.esc(title || '') + '</h3><button class="icon-btn modal-x" aria-label="Cerrar">✕</button></div><div class="modal-bd"></div><div class="modal-ft"></div></div>';
       const bd = U.$('.modal-bd', ov); if (typeof body === 'string') bd.innerHTML = body; else if (body) bd.appendChild(body);
       const ft = U.$('.modal-ft', ov);
-      const close = () => { ov.classList.remove('in'); setTimeout(() => ov.remove(), 200); document.removeEventListener('keydown', onKey); };
-      const onKey = e => { if (e.key === 'Escape') close(); };
+      const id = ++UI._n; let sucio = false;
+      const close = () => {
+        if (!UI._abiertas.includes(reg)) return; UI._abiertas = UI._abiertas.filter(x => x !== reg);
+        ov.classList.remove('in'); setTimeout(() => ov.remove(), 200); document.removeEventListener('keydown', onKey);
+        setTimeout(limpiar, 60);
+      };
+      const reg = { id, close }; UI._abiertas.push(reg);
+      // Con datos escritos, un toque fuera de la ventana no los borra
+      const salir = () => { if (!sucio) return close(); const m = U.$('.modal', ov); m.classList.remove('ojo'); void m.offsetWidth; m.classList.add('ojo'); UI.toast('Hay datos sin guardar. Usa la ✕ si quieres salir.', 'warn'); };
+      const onKey = e => { if (e.key === 'Escape' && UI._abiertas[UI._abiertas.length - 1] === reg) salir(); };
+      bd.addEventListener('input', e => { if (e.target.name) sucio = true; });
       actions.forEach(a => {
         const b = document.createElement('button'); b.className = 'btn ' + (a.cls || 'btn-ghost'); b.textContent = a.label;
-        b.onclick = async () => { if (a.onClick) { b.disabled = true; try { const r = await a.onClick(ov, close); if (r !== false) close(); } catch (e) { console.error(e); UI.toast(e.message || 'Error', 'err'); } b.disabled = false; } else close(); };
+        b.onclick = async () => {
+          if (!a.onClick) return close();
+          if (HAS_FB && !navigator.onLine && /primary|danger/.test(a.cls || '')) return UI.toast('Sin conexión. Espera a que vuelva para guardar.', 'warn', 5000);
+          b.disabled = true; b.classList.add('carga'); const lento = setTimeout(() => UI.toast('La conexión está lenta. Sigue guardando, no cierres.', 'warn', 6000), 9000);
+          try { const r = await a.onClick(ov, close); if (r !== false) close(); } catch (e) { console.error(e); UI.toast(UI.fallo(e), 'err', 5000); }
+          clearTimeout(lento); b.disabled = false; b.classList.remove('carga');
+        };
         ft.appendChild(b);
       });
       if (!actions.length) ft.remove();
       U.$('.modal-x', ov).onclick = close;
-      ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+      ov.addEventListener('mousedown', e => { if (e.target === ov) salir(); });
       document.addEventListener('keydown', onKey);
       document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('in'));
+      history.pushState({ ventana: id }, '');
       if (onOpen) onOpen(ov, close);
       return { el: ov, close };
     },
@@ -391,6 +417,20 @@
   /* La cuenta se calcula en calculo.js, el mismo archivo que usa el envío automático */
   const estadoCuenta = cta => window.CALCULO.estadoCuenta(cta, U.today());
 
+  /* El botón atrás del teléfono cierra la ventana abierta en vez de salir de la pantalla.
+     Cada ventana agrega una entrada al historial. Al cerrarse, limpiar() quita las que sobran
+     de una en una: nunca pide otro retroceso mientras hay uno en curso. */
+  let volviendo = false;
+  const entrada = () => (history.state && history.state.ventana) || 0;
+  function limpiar() {
+    const e = entrada(); if (volviendo || !e || UI._abiertas.some(v => v.id === e)) return;
+    volviendo = true; history.back();
+  }
+  addEventListener('popstate', () => {
+    const propio = volviendo, v = UI._abiertas[UI._abiertas.length - 1]; volviendo = false;
+    if (v && entrada() !== v.id) { if (propio) history.pushState({ ventana: v.id }, ''); else v.close(); }
+    limpiar();
+  });
   const C = { CFG, HAS_FB, PREVIEW, U, CAT, ROLES, PERMS, can, UI, init, DEMO_USERS, DEMO_PASS, db: null, auth: null, catById, catLabel, catPorNacimiento, puedeEvolucion, estadoCuenta };
   window.C = C;
 })();
