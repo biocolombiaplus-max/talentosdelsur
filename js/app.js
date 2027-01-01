@@ -23,6 +23,10 @@
     pen: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     gift: '<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.500a2.500 2.500 0 1 0 0-5C13 2 12 7 12 7z"/>',
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    whistle: '<circle cx="9" cy="14" r="6"/><path d="M9 8h12v4l-6.300 1M9 2v2M4 4l1.500 1.500M14 4l-1.500 1.500"/><circle cx="9" cy="14" r="1.500"/>',
+    box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8M7.500 5.500l9 5"/>',
+    org: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v5M5 16v-4h14v4"/>',
+    ok: '<path d="m4 12.500 5 5L20 6.500"/>',
     plan: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16M2 9h3v6H2M22 9h-3v6h3"/><circle cx="12" cy="12" r="2.6"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
@@ -51,8 +55,9 @@
   const NAV = [
     { g: 'Club' },
     { id: 'inicio', label: 'Inicio', icon: 'home', mod: 'inicio' },
+    { id: 'grupo', get label() { return App.esDelegada() ? 'Mi equipo' : 'Equipos y delegadas'; }, corto: 'Equipo', icon: 'whistle', mod: 'grupo', menu: () => !App.esDelegada() && S.rol !== 'logistica' },
     { id: 'cuenta', label: 'Estado de cuenta', corto: 'Cuenta', icon: 'wallet', mod: 'cuenta' },
-    { id: 'patrocinadores', label: 'Patrocinadores', corto: 'Beneficios', icon: 'star', mod: 'patrocinadores', resalta: () => S.rol === 'representante', menu: () => S.rol !== 'representante', count: () => App.beneficiosNuevos() },
+    { id: 'patrocinadores', label: 'Patrocinadores', corto: 'Beneficios', icon: 'star', mod: 'patrocinadores', resalta: () => S.rol === 'representante', menu: () => S.rol !== 'representante' || App.esDelegada(), count: () => App.beneficiosNuevos() },
     { id: 'dashboard', label: 'Resumen', icon: 'home', mod: 'dashboard' },
     { id: 'atletas', label: 'Atletas', icon: 'users', mod: 'atletas', count: () => App.can('atletas', 'e') ? App.pendientes().length : 0 },
     { id: 'fichas', label: 'Revisar y firmar', icon: 'pen', mod: 'config', menu: true, count: () => App.porRevisar().length },
@@ -61,6 +66,8 @@
     { id: 'cobranza', label: 'Cobranza', icon: 'wallet', mod: 'cobranza', count: () => App.reportes ? App.reportes().length : 0 },
     { id: 'nomina', label: 'Nómina', icon: 'team', mod: 'nomina', menu: true, count: () => App.nominaPendientes() },
     { id: 'gastos', label: 'Gastos', icon: 'receipt', mod: 'gastos', count: () => App.fijosVencidos() },
+    { id: 'inventario', label: 'Inventario', icon: 'box', mod: 'inventario', menu: () => S.rol !== 'logistica', count: () => App.invAvisos() },
+    { id: 'organigrama', label: 'Organigrama', icon: 'org', mod: 'organigrama', menu: true },
     { id: 'documentos', label: 'Documentos', icon: 'doc', mod: 'documentos' },
     { id: 'cartas', get label() { return S.rol === 'representante' ? 'Documentos y firmas' : 'Cartas y firmas'; }, icon: 'pen', mod: 'cartas', menu: true, count: () => App.cartasPorFirmar ? App.cartasPorFirmar().length : 0 },
     { g: 'Deportivo' },
@@ -70,7 +77,7 @@
     { id: 'partidos', label: 'Partidos', icon: 'ball', mod: 'partidos' },
     { id: 'plan', label: 'Plan de entrenamiento', corto: 'Plan', icon: 'plan', mod: 'plan', menu: () => App.can('cobranza') },
     { id: 'entrenamientos', label: 'Entrenamientos', icon: 'train', mod: 'entrenamientos' },
-    { id: 'envivo', label: 'Planilla en vivo', icon: 'live', mod: 'envivo' },
+    { id: 'envivo', label: 'Planilla en vivo', icon: 'live', mod: 'envivo', menu: () => App.esDelegada() },
     { id: 'estadisticas', label: 'Estadísticas', icon: 'chart', mod: 'estadisticas' },
     { g: 'Sistema' },
     { id: 'usuarios', label: 'Usuarios y permisos', icon: 'shield', mod: 'usuarios' },
@@ -98,7 +105,7 @@
 
   /* ───────── Arranque ───────── */
   async function boot() {
-    // Modo demostración: app.html?demo=super | admin | deportivo | planificacion | entrenador | representante | delegada
+    // Modo demostración: app.html?demo=super | admin | deportivo | planificacion | entrenador | logistica | representante | delegada
     const dq = new URLSearchParams(location.search).get('demo');
     if (dq && !C.HAS_FB) {
       const d = C.DEMO_USERS.find(x => x.rol === dq.toLowerCase() || x.email.split('@')[0] === dq.toLowerCase());
@@ -176,6 +183,7 @@
   /* ───────── Suscripciones según rol ───────── */
   function cleanup() { App.unsubs.forEach(f => f()); App.unsubs = []; S.data = {}; }
   const rerender = U.debounce(() => { (App.hooks || []).forEach(h => { try { h(); } catch (e) { console.warn(e); } }); if (App.refresh) { try { App.refresh(); } catch (e) { console.error(e); } } buildNav(); }, 120);
+  App.rerender = () => rerender();
   function sub(key, path) { App.unsubs.push(C.db.on(path, v => { S.data[key] = v || {}; rerender(); })); }
 
   function startApp() {
@@ -186,23 +194,23 @@
       ['atletas', 'cuentas', 'reportesPago', 'nutricion', 'informes', 'cartas'].forEach(k => { S.data[k] = {}; ids.forEach(id => App.unsubs.push(C.db.on(k + '/' + id, v => { if (v) S.data[k][id] = v; else delete S.data[k][id]; rerender(); }))); });
     } else if (App.can('atletas')) { sub('atletas', 'atletas'); if (App.can('nutricion')) sub('nutricion', 'nutricion'); if (App.can('informes')) sub('informes', 'informes'); }
     if (App.can('cobranza')) { ['cuentas', 'reportesPago', 'tarifas', 'adjuntos', 'cobros'].forEach(k => sub(k, k)); sub('movimientos', 'finanzas/movimientos'); }
-    if (App.can('plan')) sub('plan', 'plan');
+    if (App.can('plan')) sub('plan', 'plan'); sub('organigrama', 'organigrama'); if (App.can('inventario')) sub('inventario', 'inventario'); if (App.can('grupo') && S.me.rol !== 'delegada') { sub('grupos', 'grupos'); sub('informesGrupo', 'informesGrupo'); }
     if (App.can('nomina')) sub('nomina', 'nomina'); if (App.can('cartas', 'e')) sub('cartas', 'cartas');
     if (App.can('gastos')) { sub('fijos', 'finanzas/fijos'); sub('presupuesto', 'finanzas/presupuesto'); }
-    if (App.can('atletas', 'e')) sub('plantel', 'plantel');
-    if (S.me.rol === 'delegada') { S.data.plantel = {}; Object.keys(S.me.categorias || {}).forEach(c => App.unsubs.push(C.db.on('plantel/' + c, v => { S.data.plantel[c] = v || {}; rerender(); }))); }
+    if (App.can('atletas', 'e') || S.rol === 'logistica') sub('plantel', 'plantel');
+    if (S.me.rol === 'delegada') { S.data.plantel = {}; S.data.grupos = {}; Object.keys(S.me.categorias || {}).forEach(c => App.unsubs.push(C.db.on('grupos/' + c, v => { S.data.grupos[c] = v || {}; rerender(); }))); Object.keys(S.me.categorias || {}).forEach(c => App.unsubs.push(C.db.on('plantel/' + c, v => { S.data.plantel[c] = v || {}; rerender(); }))); }
     if (App.can('documentos')) sub('documentos', 'documentos');
     if (App.can('config')) sub('privado', 'config/privado');
     if (App.can('usuarios')) { sub('usuarios', 'usuarios'); sub('auditoria', 'auditoria'); }
 
     $('#login').classList.add('hidden'); $('#boot').classList.add('hidden'); $('#shell').classList.remove('hidden');
-    $('#me').innerHTML = App.avatar({ nombre: S.me.nombre }) + '<div style="min-width:0"><b>' + esc(S.me.nombre) + '</b><span class="badge" style="background:' + ROLES[S.me.rol].color + '22;color:' + ROLES[S.me.rol].color + '">' + esc(ROLES[S.me.rol].nombre) + '</span></div>';
+    $('#me').innerHTML = App.avatar({ nombre: S.me.nombre }) + '<div style="min-width:0"><b>' + esc(S.me.nombre) + '</b><span class="badge" style="background:' + ROLES[S.me.rol].color + '22;color:' + ROLES[S.me.rol].color + '">' + esc(S.me.cargo || ROLES[S.me.rol].nombre) + '</span></div>';
     buildNav();
     route();
   }
 
   function navItems() {
-    return NAV.filter(n => n.g || App.can(n.mod));
+    const sinHijos = App.esDelegada() && !Object.keys(S.me.atletas || {}).length; return NAV.filter(n => n.g || (App.can(n.mod) && !(sinHijos && ['inicio', 'cuenta', 'nutricion', 'informes', 'cartas'].includes(n.id))));
   }
   function buildNav() {
     const items = navItems(); const cur = (location.hash.split('/')[1] || '');
@@ -223,7 +231,7 @@
     closeSide(); $$('.modal-ov').forEach(m => m.remove());
     const parts = location.hash.replace(/^#\/?/, '').split('/');
     let id = parts[0];
-    const def = S.rol === 'representante' ? 'inicio' : 'dashboard';
+    const def = App.esDelegada() && !Object.keys(S.me.atletas || {}).length ? 'grupo' : S.rol === 'representante' ? 'inicio' : 'dashboard'; if (def === 'grupo' && id === 'inicio') id = '';
     if (!id || !App.views[id] || !App.can(App.views[id].mod || id)) id = def;
     if (('#/' + id) !== '#/' + parts[0]) { history.replaceState(null, '', '#/' + id + (parts[1] && id === parts[0] ? '/' + parts[1] : '')); }
     const v = App.views[id];

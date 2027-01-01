@@ -30,6 +30,7 @@
       if (App.can('documentos', 'e')) q.push(['doc', 'doc', 'Generar un documento']);
       if (App.can('partidos', 'e')) q.push(['partido', 'ball', 'Programar un partido']);
       if (App.can('entrenamientos', 'e')) q.push(['sesion', 'train', 'Programar un entrenamiento']);
+      if (App.can('inventario')) q.push(['inv', 'box', 'Entregar o devolver material']); if (S.rol === 'logistica') q.push(['viaje', 'pin', 'Organizar un viaje']);
       if (App.can('plan')) q.push(['plan', 'plan', App.can('plan', 'e') ? 'Plan de la semana' : 'Informe de entrenamiento']);
       const cumple = ath ? App.cumples(30) : [];
       const porCat = CFG.CATEGORIAS.map(c => [c, act.filter(a => a.categoria === c.id).length]).filter(x => x[1]).reverse(), mx = Math.max(1, ...porCat.map(x => x[1]));
@@ -39,7 +40,7 @@
         (ath ? '<div class="grid g2 mt"><div class="card"><div class="card-hd"><h3>Atletas por categoría</h3></div>' + (porCat.map(([c, n]) => '<a class="barra" href="#/atletas/cat-' + c.id + '"><span>' + esc(C.catLabel(c.id)) + '</span><i><b style="width:' + n / mx * 100 + '%;background:' + c.color + '"></b></i><em>' + n + '</em></a>').join('') || App.empty('Aún no hay atletas activos.')) + '</div>' +
           '<div class="card"><div class="card-hd"><h3>Próximos cumpleaños</h3><a href="#/cumples">Ver todos</a></div>' + (cumple.slice(0, 6).map(App.cumpleRow).join('') || App.empty('Nadie cumple años en los próximos 30 días.')) + '</div></div>' : '') + (ath && plata ? App.nutriResumen() : '');
       if (ath) App.cumpleBind(el);
-      $$('[data-q]', el).forEach(b => b.onclick = () => ({ invite: () => invitar(), pago: () => App.elegirAtleta('¿De quién es el pago?', id => App.abonoForm(id)), deuda: () => App.elegirAtleta('¿A quién le agregas la deuda?', id => App.cargoForm(id)), doc: () => App.go('documentos'), partido: () => App.partidoForm(), sesion: () => App.sesionForm(), plan: () => App.go(App.can('plan', 'e') ? 'plan' : 'plan/informe') })[b.dataset.q]());
+      $$('[data-q]', el).forEach(b => b.onclick = () => ({ invite: () => invitar(), pago: () => App.elegirAtleta('¿De quién es el pago?', id => App.abonoForm(id)), deuda: () => App.elegirAtleta('¿A quién le agregas la deuda?', id => App.cargoForm(id)), doc: () => App.go('documentos'), partido: () => App.partidoForm(), sesion: () => App.sesionForm(), inv: () => App.go('inventario'), viaje: () => { App.ui.grupo.tab = 'viajes'; App.go('grupo'); }, plan: () => App.go(App.can('plan', 'e') ? 'plan' : 'plan/informe') })[b.dataset.q]());
     }
   };
 

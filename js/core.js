@@ -140,18 +140,20 @@
     deportivo:     { nombre: 'Coordinador deportivo',       color: '#8a6d00', desc: 'Asistencias, plantillas, torneos, partidos y estadísticas. No ve nada administrativo.' },
     planificacion: { nombre: 'Coordinador de planificación', color: '#5b4bb5', desc: 'Programa partidos y entrenamientos. No ve nada administrativo.' },
     entrenador:    { nombre: 'Entrenador',                  color: '#1d6fa8', desc: 'Sus sesiones, asistencia, convocatorias y planilla del partido.' },
-    delegada:      { nombre: 'Delegada de equipo',          color: '#a3195b', desc: 'Representante que colabora con un grupo: convoca y arma la alineación de sus categorías. Ve lo de sus hijos y no ve fichas ni pagos de otros.' },
+    logistica:     { nombre: 'Logística',                   color: '#a0490b', desc: 'Inventario, viajes y gastos de los equipos. No ve fichas, mensualidades ni datos médicos.' },
+    delegada:      { nombre: 'Delegada de equipo',          color: '#a3195b', desc: 'Apoya a un grupo: convoca, pasa asistencia, lleva la planilla del partido y la caja del equipo, y rinde cuentas a los padres. No ve fichas ni mensualidades de otros.' },
     representante: { nombre: 'Representante',               color: '#3d342a', desc: 'Padre, madre o tutor: ficha, agenda y estado de cuenta de sus hijos.' }
   };
   // 'e' = editar, 'v' = ver, ausente = sin acceso
   const PERMS = {
-    super:         { plan: 'e', nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', usuarios: 'e', config: 'e', patrocinadores: 'e', convocar: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
-    admin:         { plan: 'v', nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'v', entrenamientos: 'v', estadisticas: 'v', config: 'e', patrocinadores: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
-    deportivo:     { plan: 'e', nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
-    planificacion: { plan: 'e', dashboard: 'v', partidos: 'e', entrenamientos: 'e', patrocinadores: 'v', perfil: 'v' },
-    entrenador:    { plan: 'e', nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'v', partidos: 'v', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'v', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
-    representante: { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', informes: 'v', cartas: 'v', perfil: 'v' },
-    delegada:      { nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', convocar: 'e', informes: 'v', cartas: 'v', perfil: 'v' }
+    super:         { grupo: 'e', inventario: 'e', organigrama: 'e', plan: 'e', nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', usuarios: 'e', config: 'e', patrocinadores: 'e', convocar: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
+    admin:         { grupo: 'e', inventario: 'e', organigrama: 'e', plan: 'v', nomina: 'e', gastos: 'e', nutricion: 'e', dashboard: 'e', atletas: 'e', cobranza: 'e', documentos: 'e', torneos: 'e', partidos: 'v', entrenamientos: 'v', estadisticas: 'v', config: 'e', patrocinadores: 'e', informes: 'e', cartas: 'e', perfil: 'v' },
+    deportivo:     { grupo: 'v', inventario: 'e', organigrama: 'v', plan: 'e', nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'e', partidos: 'e', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'e', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
+    planificacion: { inventario: 'e', organigrama: 'v', plan: 'e', dashboard: 'v', partidos: 'e', entrenamientos: 'e', patrocinadores: 'v', perfil: 'v' },
+    entrenador:    { grupo: 'v', inventario: 'v', organigrama: 'v', plan: 'e', nutricion: 'e', dashboard: 'v', atletas: 'v', torneos: 'v', partidos: 'v', entrenamientos: 'e', asistencia: 'e', envivo: 'e', estadisticas: 'v', patrocinadores: 'v', convocar: 'e', informes: 'e', perfil: 'v' },
+    logistica:     { grupo: 'e', inventario: 'e', organigrama: 'v', dashboard: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', perfil: 'v' },
+    representante: { organigrama: 'v', nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', informes: 'v', cartas: 'v', perfil: 'v' },
+    delegada:      { grupo: 'e', asistencia: 'e', envivo: 'e', organigrama: 'v', nutricion: 'v', inicio: 'v', cuenta: 'v', partidos: 'v', entrenamientos: 'v', patrocinadores: 'v', convocar: 'e', informes: 'v', cartas: 'v', perfil: 'v' }
   };
   const can = (rol, mod, level = 'v') => {
     const p = (PERMS[rol] || {})[mod]; if (!p) return false;
@@ -225,6 +227,7 @@
     { email: 'planificacion@demo.club', nombre: 'Coordinación de Planificación', rol: 'planificacion' },
     { email: 'entrenador@demo.club', nombre: 'Profe Demo', rol: 'entrenador' },
     { email: 'representante@demo.club', nombre: 'Mariela Demo', rol: 'representante' },
+    { email: 'logistica@demo.club', nombre: 'Logística Demo', rol: 'logistica' },
     { email: 'delegada@demo.club', nombre: 'Delegada Demo', rol: 'delegada' }
   ];
   const DEMO_PASS = 'talentos2027';
@@ -297,6 +300,7 @@
         if (window.demoInformes && !LocalDB._read('config/publico/informeDemo')) window.demoInformes(LocalDB, U, C);
         if (window.demoAdmin && !LocalDB._read('config/publico/bonoDemo')) { if (!LocalDB._read('nomina/conceptos')) LocalDB._write('nomina/conceptos', { cd1: { t: 'Transporte', clase: 'bono', forma: 'fijo', valor: 10, cuando: 'cada', para: 'todos', salarial: false, prorratea: true, pausado: false, orden: 1 }, cd2: { t: 'Partido dirigido', clase: 'bono', forma: 'unidad', valor: 5, unidad: 'partido', cuando: 'cada', para: 'cargos', cargos: ['Entrenador', 'Entrenador de porteros'], salarial: true, prorratea: false, pausado: false, orden: 2 }, cd3: { t: 'Seguro médico', clase: 'descuento', forma: 'fijo', valor: 8, cuando: 'q2', para: 'personas', personas: ['e4', 'e6'], salarial: false, prorratea: false, pausado: false, orden: 3 } }); LocalDB._write('config/publico/bonoDemo', true); LocalDB._save(); }
         if (window.demoPlan && window.PLAN && !LocalDB._read('config/publico/planDemo')) window.demoPlan(LocalDB, U, C);
+        if (window.demoGrupo && !LocalDB._read('config/publico/grupoDemo')) window.demoGrupo(LocalDB, U, C, LocalAuth);
         if (window.demoCartas && !LocalDB._read('config/publico/cartaDemo')) window.demoCartas(LocalDB, U, C);
         LocalAuth.init();
         C.db = LocalDB; C.auth = LocalAuth;

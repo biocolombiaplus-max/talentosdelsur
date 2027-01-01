@@ -111,7 +111,7 @@
       ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion'))",
       "$id": {
         "$campo": {
-          ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')) && ($campo == 'estado' || $campo == 'inicio' || $campo == 'periodo' || $campo == 'gf' || $campo == 'gc' || $campo == 'mvp' || $campo == 'observaciones' || $campo == 'eventos' || $campo == 'finalizadoPor' || $campo == 'finalizadoEn') || (($campo == 'convocados' || $campo == 'alineacion') && auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador' || (root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child(data.parent().child('categoria').val()).val() == true)))"
+          ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')) && ($campo == 'estado' || $campo == 'inicio' || $campo == 'periodo' || $campo == 'gf' || $campo == 'gc' || $campo == 'mvp' || $campo == 'observaciones' || $campo == 'eventos' || $campo == 'finalizadoPor' || $campo == 'finalizadoEn') || (($campo == 'convocados' || $campo == 'alineacion') && auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador' || (root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child(data.parent().child('categoria').val()).val() == true))) || (($campo == 'estado' || $campo == 'inicio' || $campo == 'periodo' || $campo == 'gf' || $campo == 'gc' || $campo == 'mvp' || $campo == 'observaciones' || $campo == 'eventos' || $campo == 'finalizadoPor' || $campo == 'finalizadoEn' || $campo == 'asistencia') && (auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child(data.parent().child('categoria').val()).val() == true)) || ($campo == 'asistencia' && (auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')))"
         }
       }
     },
@@ -124,13 +124,19 @@
             ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('atletas').child($aid).val() == true)",
             ".validate": "newData.val() == 'si' || newData.val() == 'no'"
           }
+        },
+        "asistencia": {
+          "$aid": {
+            ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child(root.child('atletas').child($aid).child('categoria').val()).val() == true)",
+            ".validate": "newData.val() == true"
+          }
         }
       }
     },
     "auditoria": {
       ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super'))",
       "$k": {
-        ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')) && !data.exists()"
+        ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica')) && !data.exists()"
       }
     },
     "nomina": {
@@ -144,7 +150,7 @@
       }
     },
     "plantel": {
-      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
       ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))",
       "$cat": {
         ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)"
@@ -181,6 +187,68 @@
           }
         }
       }
+    },
+    "grupos": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
+      "$cat": {
+        ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)",
+        ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)",
+        "$id": {
+          "pagos": {
+            "$aid": {
+              "monto": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000"
+              }
+            }
+          },
+          "gastos": {
+            "$g": {
+              "monto": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100000"
+              }
+            }
+          }
+        }
+      }
+    },
+    "gruposFotos": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
+      "$cat": {
+        ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)",
+        ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)",
+        "$id": {
+          "$g": {
+            ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length < 900000"
+          }
+        }
+      }
+    },
+    "informesGrupo": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
+      "$cat": {
+        ".read": "auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true",
+        ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && root.child('usuarios').child(auth.uid).child('rol').val() == 'delegada' && root.child('usuarios').child(auth.uid).child('categorias').child($cat).val() == true)"
+      }
+    },
+    "inventario": {
+      ".read": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion' || root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin' || root.child('usuarios').child(auth.uid).child('rol').val() == 'deportivo' || root.child('usuarios').child(auth.uid).child('rol').val() == 'planificacion' || root.child('usuarios').child(auth.uid).child('rol').val() == 'logistica'))",
+      "movs": {
+        "$k": {
+          ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')) && ((!data.exists() && newData.exists() && !newData.child('resuelto').exists()) || (data.exists() && newData.exists() && data.child('tipo').val() == 'prestamo' && !data.child('devuelto').exists() && newData.child('item').val() == data.child('item').val() && newData.child('cant').val() == data.child('cant').val() && newData.child('tipo').val() == 'prestamo'))",
+          ".validate": "newData.hasChildren(['tipo','item','cant','creado']) && newData.child('cant').isNumber() && newData.child('cant').val() > 0",
+          "devuelto": {
+            ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'entrenador')) && data.parent().child('tipo').val() == 'prestamo' && !data.exists() && newData.exists()"
+          }
+        }
+      }
+    },
+    "organigrama": {
+      ".read": "auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true",
+      ".write": "(auth != null && root.child('usuarios').child(auth.uid).child('activo').val() == true && (root.child('usuarios').child(auth.uid).child('rol').val() == 'super' || root.child('usuarios').child(auth.uid).child('rol').val() == 'admin'))"
     }
   }
 }

@@ -15,7 +15,9 @@
   App.esDelegada = esDel;
   App.puedeConvocar = p => App.can('convocar', 'e') && (!esDel() || misCats().includes(String(p.categoria)));
   /* Las delegadas usan el plantel resumido; el cuerpo técnico, las fichas */
-  App.plantelBase = () => esDel() ? misCats().flatMap(c => U.list((S.data.plantel || {})[c])) : App.activos();
+  App.puedePlanilla = p => App.can('envivo', 'e') && (!esDel() || misCats().includes(String(p.categoria)));
+  App.misCats = misCats;
+  App.plantelBase = () => S.rol === 'logistica' ? Object.values(S.data.plantel || {}).flatMap(x => U.list(x)) : esDel() ? misCats().flatMap(c => U.list((S.data.plantel || {})[c])) : App.activos();
 
   /* Mantiene al día el resumen cada vez que la administración abre la app o cambia una ficha */
   (App.hooks = App.hooks || []).push(() => {

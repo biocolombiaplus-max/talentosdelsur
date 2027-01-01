@@ -241,6 +241,20 @@
       const f = ['firmaClub', 'firmaRep', 'firmaAtleta'].map(k => c[k]).filter(Boolean); if (f.length) { P.need(8); P.font(7.8, 0, GREY); P.doc.text(P.doc.splitTextToSize('Firmado en la plataforma del club. ' + f.map(x => x.por + ', ' + U.fdatetime(x.fecha)).join('   |   '), P.CW), P.M, P.y + 2); }
       return c.codigo ? 'Verificación ' + c.codigo : '';
     },
+    /* Cuentas de un partido o viaje, y la caja del equipo */
+    grupo(P, a, o) {
+      const k = o.k, u = window.GRUPO.usd; P.head('Cuentas del equipo', o.cat + '. ' + o.titulo + '. ' + o.fecha, [k.saldo < 0 ? 'Faltó por cubrir' : 'Quedó a favor', u(Math.abs(k.saldo))]); P.row([['Aportes', u(k.entra)], ['Gastos', u(k.sale)], ['Aportaron', k.pagaron.length + ' de ' + k.q.length + ' jugadores'], ['En la caja del equipo', u(o.caja)]]); P.y += 5;
+      P.tabla([{ t: 'Gasto', w: 4, b: 1 }, { t: 'USD', w: 1, r: 1, b: 1 }], o.gastos.map(g => [g[0], u(g[1])]), 'Sin gastos'); if (o.nombres.length) { P.y += 6; P.sec('Aportaron'); P.y += 5; P.para(o.nombres.join(', ') + '.', { size: 10, lh: 5.4 }); } P.y += 14; P.firmas([{ nombre: o.por, rol: 'Delegación del equipo' }, { nombre: '', rol: 'Entrenador(a)' }], 18);
+    },
+    grupoCaja(P, a, o) {
+      const u = window.GRUPO.usd, k = o.k; P.head('Caja del equipo', o.cat, ['Saldo', u(k.saldo)]); P.row([['Aportes', u(k.entra)], ['Gastos', u(k.sale)], ['Actividades', o.l.length]]); P.y += 5;
+      P.tabla([{ t: 'Fecha', w: 1 }, { t: 'Actividad', w: 3, b: 1 }, { t: 'Aportaron', w: 1.1 }, { t: 'Aportes', w: 1, r: 1 }, { t: 'Gastos', w: 1, r: 1 }, { t: 'Saldo', w: 1, r: 1, b: 1 }], o.l.slice().reverse().map(x => [U.fdate(x.fecha), x.titulo, x.k.pagaron.length + ' de ' + x.k.q.length, u(x.k.entra), u(x.k.sale), u(x.k.saldo)])); P.y += 14; P.firmas([{ nombre: o.por, rol: 'Delegación del equipo' }, { nombre: '', rol: 'Recibe' }], 18);
+    },
+    inventario(P, a, o) {
+      const r = o.r; P.head('Inventario de la escuela', U.fdate(U.today(), 'long'), ['Piezas', r.total]); P.row([['Disponibles', r.disp], ['Entregados', r.prestado], ['Por reparar', r.danado], ['Por ubicar', r.perdido]]); P.y += 5;
+      P.tabla([{ t: 'N.°', w: .5 }, { t: 'Material', w: 2.6, b: 1 }, { t: 'Grupo', w: 1.5 }, { t: 'Total', w: .7, r: 1 }, { t: 'Disponible', w: .9, r: 1, b: 1 }, { t: 'Novedad', w: 2.2 }], o.l.map((x, i) => [i + 1, x.nombre, x.g, x.e.total, x.e.disp, [x.e.prestado && x.e.prestado + ' entregados', x.e.danado && x.e.danado + ' por reparar', x.e.perdido && x.e.perdido + ' por ubicar', x.nota].filter(Boolean).join('. ') || ' ']));
+      if (o.sal.length) { P.y += 6; P.tabla([{ t: 'Lo tiene', w: 1.5, b: 1 }, { t: 'Material', w: 4 }, { t: 'Devuelve', w: 1 }], o.sal.map(s => [s.quien, s.t, U.fdate(s.fecha)])); } P.y += 14; P.firmas([{ nombre: o.por, rol: 'Responsable del inventario' }, { nombre: CL.director, rol: CL.cargoDirector }], 18);
+    },
     /* Hoja de la sesión: bloques y pizarras */
     sesion(P, a, o) {
       const d = P.doc, s = o.s, M = P.M, CW = P.CW, hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); P.head('Sesión de entrenamiento', o.cat + '. ' + o.linea.t + '. ' + U.fdate(o.e.fecha, 'long') + (o.e.hora ? ', ' + o.e.hora : '') + (o.e.lugar ? ', ' + o.e.lugar : ''), ['Foco del día', o.foco.t]);

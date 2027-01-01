@@ -66,6 +66,13 @@ Semana, sesión en cancha, ejercicios con pizarra animada, grupos A/B/C e inform
 - Todo se guarda en `plan/` (`sesiones`, `niveles`, `ejercicios`, `lineas`). Lo editan super, coordinadores y entrenadores; la administración lo ve; las familias y delegadas no tienen acceso.
 - El reloj de la cancha se guarda en el teléfono (`tds_cancha`) hasta cerrar la sesión.
 
+## Equipos, inventario y organigrama
+
+- **Mi equipo** (`js/grupo-datos.js`, `js/grupo.js`): el trabajo de la delegada. Pasos del partido, aportes y gastos por partido, viajes, reuniones e informe a los padres. Datos en `grupos/{categoría}/{id}`; fotos de facturas en `gruposFotos`; las familias leen solo totales en `informesGrupo`. Este dinero no entra en la caja del club.
+- **Inventario** (`js/inv-datos.js`, `js/inventario.js`): `inventario/items`, `movs` (entregas, daños, pérdidas) y `conteos`. Disponible = total - entregado - dañado - perdido. El entrenador retira y devuelve; las cantidades las cambian administración, coordinaciones y logística.
+- **Organigrama** (`js/org-datos.js`, `js/organigrama.js`): `organigrama/{id}` con cargo, nivel y funciones. El superusuario crea desde ahí el usuario de cada persona (`uid` los vincula).
+- En una base nueva, Inventario y Organigrama muestran un botón para cargar las listas del club.
+
 ## Informe mensual
 
 Cada mes el entrenador valora a cada atleta con cinco toques y la app suma asistencia, partidos y crecimiento. El informe sale en PDF para WhatsApp y la familia lo ve en la app cuando se envía o se publica. Las cuentas están en `js/informe-calculo.js`. Para que un partido cuente como jugado hace falta la alineación o la planilla en vivo; con solo la convocatoria dice "Convocado".

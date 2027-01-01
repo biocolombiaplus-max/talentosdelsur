@@ -45,7 +45,7 @@
           '<div class="muted mt-s" style="font-size:12.5px">' + esc(p.sede || 'Cancha por definir') + (p.torneo ? '. ' + esc(p.torneo) : '') + '</div>' +
           (goles.length ? '<div class="mt-s" style="font-size:12.5px">Goles: ' + goles.map(g => esc(g.jugador) + " " + g.minuto + "'").join(' · ') + '</div>' : '') + '</div>' +
           '<div class="row-wrap mt">' + (nConv ? '<span class="badge b-cyan">' + nConv + ' convocados</span>' : '') + (p.mvp ? '<span class="badge b-gold">Figura: ' + esc(p.mvp) + '</span>' : '') + '<span class="grow"></span>' +
-          (App.can('envivo', 'e') ? '<button class="btn btn-' + (fin ? 'ghost' : 'primary') + ' btn-sm" data-act="live" data-id="' + p.id + '">' + ico('live', 'width:15px') + (fin ? ' Planilla' : ' En vivo') + '</button>' : '') +
+          (App.puedePlanilla(p) ? '<button class="btn btn-' + (fin ? 'ghost' : 'primary') + ' btn-sm" data-act="live" data-id="' + p.id + '">' + ico('live', 'width:15px') + (fin ? ' Planilla' : ' En vivo') + '</button>' : '') +
           (App.can('cartas', 'e') && nConv ? '<button class="btn btn-ghost btn-sm" data-act="excusas" data-id="' + p.id + '">Excusas para estudios</button>' : '') + (App.puedeConvocar(p) && !fin ? '<button class="btn btn-' + (App.esDelegada() && !nConv ? 'primary' : 'ghost') + ' btn-sm" data-act="conv" data-id="' + p.id + '">Convocatoria</button>' + (nConv ? '<button class="btn btn-ghost btn-sm" data-act="alin" data-id="' + p.id + '">Alineación</button>' : '') : '') + (App.can('partidos', 'e') ? '<button class="btn btn-ghost btn-sm" data-act="edit" data-id="' + p.id + '">Editar</button>' : '') +
           (fin ? '<button class="btn btn-wa btn-sm" data-act="share" data-id="' + p.id + '">' + ico('wa', 'width:15px') + '</button>' : '') +
           (App.can('partidos', 'e') ? '<button class="icon-btn" aria-label="Eliminar partido" data-act="del" data-id="' + p.id + '">✕</button>' : '') + '</div></div>';
@@ -80,6 +80,7 @@
   };
   async function del(p) { if (!await UI.confirm('¿Eliminar el partido contra ' + p.rival + '? Se perderán sus estadísticas.', { danger: true, ok: 'Eliminar' })) return; await C.db.remove('partidos/' + p.id); App.audit('Eliminó partido', p.rival); UI.toast('Partido eliminado'); }
 
+  App.convocatoria = p => convocatoria(p);
   function convocatoria(p) {
     let todas = false; const jugs = () => todas ? plantel() : plantelDe(p); let jug = jugs(); const conv = Object.assign({}, p.convocados || {});
     const body = document.createElement('div');
@@ -112,9 +113,9 @@
     render(el, args) {
       const id = args && args[0];
       const draw = () => {
-        if (!id || !(S.data.partidos || {})[id]) {
-          const ps = App.list('partidos').filter(p => p.estado !== 'finalizado').sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
-          const rec = App.list('partidos').filter(p => p.estado === 'finalizado').sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 4);
+        if (!id || !(S.data.partidos || {})[id] || !App.puedePlanilla(S.data.partidos[id])) {
+          const ps = App.list('partidos').filter(p => p.estado !== 'finalizado' && App.puedePlanilla(p)).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+          const rec = App.list('partidos').filter(p => p.estado === 'finalizado' && App.puedePlanilla(p)).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 4);
           el.innerHTML = '<div class="card"><div class="card-hd"><h3>Selecciona el partido</h3><span class="sub">Toca un partido para abrir su planilla</span></div>' + (ps.concat(rec).map(p => '<a href="#/envivo/' + p.id + '" style="color:inherit;display:block">' + App.evRow(Object.assign({ _t: 'partido' }, p)) + '</a>').join('') || '<div class="empty">No hay partidos. ' + (App.can('partidos', 'e') ? 'Programa uno en el módulo Partidos.' : '') + '</div>') + '</div>';
           return;
         }
@@ -212,14 +213,14 @@
       App.setActions(edit ? '<button class="btn btn-primary btn-sm" id="nt">' + ico('plus', 'width:16px') + '<span class="lbl">Nueva sesión</span></button>' : '');
       if (edit) $('#nt').onclick = () => App.sesionForm();
       const draw = () => {
-        const mias = fam ? App.atletas().map(a => a.categoria) : null, cat = App.ui.entCat || '';
+        const mias = fam ? App.atletas().map(a => a.categoria).concat(App.esDelegada() ? App.misCats() : []) : null, cat = App.ui.entCat || '';
         const all = App.list('entrenamientos').filter(t => t.categoria === 'todas' || ((!mias || mias.includes(t.categoria)) && (!cat || t.categoria === cat)));
         const prox = all.filter(t => t.fecha >= U.today()).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
         const pas = all.filter(t => t.fecha < U.today()).sort((a, b) => b.fecha.localeCompare(a.fecha));
         const row = t => {
           const d = U.parseDate(t.fecha); const n = Object.keys(t.asistencia || {}).length; const tot = plantel(t.categoria).length;
           return '<div class="ev ev-s"><div class="datebox"><b>' + d.getDate() + '</b><span>' + U.MESES[d.getMonth()].slice(0, 3) + '</span></div><div class="info"><b>' + esc(t.tema || 'Entrenamiento') + '</b><span>' + esc(U.DIAS[d.getDay()]) + ' · ' + esc(t.hora || '') + ' · ' + esc(t.lugar || '') + (t.duracion ? ' · ' + t.duracion + ' min' : '') + '</span><div class="mt-s">' + App.catBadge(t.categoria) + (t.entrenador ? ' <span class="badge">' + esc(t.entrenador) + '</span>' : '') + '</div></div>' +
-            (att ? '<div class="row">' + (t.fecha >= U.today() ? '<span class="badge b-cyan" title="Confirmaron desde la app">' + Object.values(t.confirmados || {}).filter(v => v === 'si').length + ' confirm.</span>' : '<span class="badge ' + (n ? 'b-green' : '') + '">' + n + '/' + tot + '</span>') + '<button class="btn btn-ghost btn-sm" data-as="' + t.id + '">Asistencia</button></div>' : '') + (App.can('plan') && (edit || (App.S.data.plan || {}).sesiones && App.S.data.plan.sesiones[t.id]) ? '<a class="btn btn-ghost btn-sm" href="#/plan/sesion/' + t.id + '">Plan</a>' : '') + (edit ? '<button class="icon-btn" aria-label="Editar sesión" data-ed="' + t.id + '">✎</button>' : '') + '</div>';
+            (att && (!fam || t.categoria === 'todas' || App.misCats().includes(t.categoria)) ? '<div class="row">' + (t.fecha >= U.today() ? '<span class="badge b-cyan" title="Confirmaron desde la app">' + Object.values(t.confirmados || {}).filter(v => v === 'si').length + ' confirm.</span>' : '<span class="badge ' + (n ? 'b-green' : '') + '">' + n + '/' + tot + '</span>') + '<button class="btn btn-ghost btn-sm" data-as="' + t.id + '">Asistencia</button></div>' : '') + (App.can('plan') && (edit || (App.S.data.plan || {}).sesiones && App.S.data.plan.sesiones[t.id]) ? '<a class="btn btn-ghost btn-sm" href="#/plan/sesion/' + t.id + '">Plan</a>' : '') + (edit ? '<button class="icon-btn" aria-label="Editar sesión" data-ed="' + t.id + '">✎</button>' : '') + '</div>';
         };
         el.innerHTML = (fam ? '' : '<div class="mb">' + filtroCat(cat, 'Todas las categorías') + '</div>') + '<div class="grid g2"><div class="card"><div class="card-hd"><h3>Próximas sesiones</h3></div>' + (prox.map(row).join('') || '<div class="empty">No hay sesiones programadas</div>') + '</div>' +
           '<div class="card"><div class="card-hd"><h3>Sesiones anteriores</h3></div>' + (pas.slice(0, 15).map(row).join('') || '<div class="empty">Sin historial</div>') + '</div></div>';
@@ -232,7 +233,7 @@
         const body = document.createElement('div');
         const d = () => { body.innerHTML = '<div class="row between mb"><span class="muted">' + Object.keys(as).length + ' de ' + jug.length + ' asistieron</span><button class="btn btn-ghost btn-sm" data-all>Marcar todos</button></div><div class="pick-grid">' + jug.map(s => '<button type="button" data-id="' + s.id + '" class="' + (as[s.id] ? 'sel' : '') + '"><b>' + (as[s.id] ? '✓' : (s.dorsal || '–')) + '</b><span>' + esc(shortName(s)) + ((t.confirmados || {})[s.id] === 'si' ? '<br><small style="color:#15803d;font-weight:700">Confirmó</small>' : (t.confirmados || {})[s.id] === 'no' ? '<br><small style="color:#b42318;font-weight:700">Avisó que no</small>' : '') + '</span></button>').join('') + '</div>'; $$('[data-id]', body).forEach(b => b.onclick = () => { if (as[b.dataset.id]) delete as[b.dataset.id]; else as[b.dataset.id] = true; d(); }); $('[data-all]', body).onclick = () => { jug.forEach(s => as[s.id] = true); d(); }; };
         d();
-        UI.modal({ title: 'Asistencia · ' + U.fdate(t.fecha, 'short'), size: 'lg', body, actions: [{ label: 'Cancelar' }, { label: 'Guardar asistencia', cls: 'btn-primary', onClick: async () => { await C.db.update('entrenamientos/' + t.id, { asistencia: as }); UI.toast('Asistencia guardada'); } }] });
+        UI.modal({ title: 'Asistencia · ' + U.fdate(t.fecha, 'short'), size: 'lg', body, actions: [{ label: 'Cancelar' }, { label: 'Guardar asistencia', cls: 'btn-primary', onClick: async () => { await C.db.update('entrenamientos/' + t.id, Object.fromEntries(jug.filter(s => !!as[s.id] !== !!(t.asistencia || {})[s.id]).map(s => ['asistencia/' + s.id, as[s.id] || null]))); UI.toast('Asistencia guardada'); } }] });
       }
       draw(); return draw;
     }
